@@ -16,9 +16,10 @@ class PublicCampaignSerializer(serializers.ModelSerializer):
         return [describe_media(media) for media in obj.media.all()]
     category = serializers.CharField(source="campaign_type.name")
     organization = serializers.CharField(source="organization.name", allow_null=True)
+    organization_handle = serializers.CharField(source="organization.handle", allow_null=True)
     class Meta:
         model = Campaign
-        fields = ("slug", "title", "description", "goal", "collected", "contributor_count", "currency", "cover_url", "category", "organization", "published_at", "gallery")
+        fields = ("slug", "title", "description", "goal", "collected", "contributor_count", "currency", "cover_url", "category", "organization", "organization_handle", "published_at", "gallery")
 
 def public_campaigns():
     return Campaign.objects.filter(status=Campaign.Status.PUBLISHED).select_related("campaign_type", "organization").annotate(
@@ -40,6 +41,9 @@ class CampaignList(generics.ListAPIView):
             qs = qs.filter(Q(title__icontains=search) | Q(description__icontains=search) | Q(organization__name__icontains=search))
         if category:
             qs = qs.filter(campaign_type__slug=category)
+        organization = params.get("organization", "").strip()[:60]
+        if organization:
+            qs = qs.filter(organization__handle=organization)
         # Never rank raw USD and CDF amounts against one another.
         if params.get("sort") == "popular":
             return qs.order_by("-contributor_count", "-published_at", "-pk")

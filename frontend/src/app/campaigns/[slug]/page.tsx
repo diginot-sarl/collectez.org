@@ -20,7 +20,7 @@ export default async function CampaignPage({params}:{params:Promise<{slug:string
  <h1 className="mt-3 max-w-4xl text-3xl font-bold tracking-[-.04em] md:text-5xl">{c.title}</h1>
  <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
  <div className="min-w-0"><CampaignGallery items={c.gallery||[]} legacyCover={c.cover_url}/>
- <div className="mt-6 rounded-2xl bg-secondary p-5"><p className="text-xs text-muted-foreground">Organisateur</p><p className="mt-1 font-semibold">{c.organization||"Particulier"}</p></div>
+ <div className="mt-6 rounded-2xl bg-secondary p-5"><p className="text-xs text-muted-foreground">Organisateur</p><p className="mt-1 font-semibold">{c.organization_handle?<Link href={"/o/"+encodeURIComponent(c.organization_handle)} className="hover:underline">{c.organization}</Link>:c.organization||"Particulier"}</p></div>
  <nav className="mt-8 border-b border-border pb-3 text-sm" aria-label="Contenu de la cagnotte"><a className="font-semibold underline" href="#description">Description</a></nav>
  <section id="description" className="mt-7 scroll-mt-8"><h2 className="text-2xl font-bold">À propos de cette cagnotte</h2><p className="mt-4 whitespace-pre-wrap break-words leading-relaxed">{c.description}</p></section></div>
  <aside className="h-fit rounded-3xl border border-border bg-card p-6 lg:sticky lg:top-6 lg:p-8">

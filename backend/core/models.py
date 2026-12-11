@@ -35,6 +35,8 @@ class User(AbstractUser):
 
 class Organization(models.Model):
     name = models.CharField(max_length=160)
+    handle = models.SlugField(max_length=60, unique=True, null=True, blank=True)
+    logo_key = models.CharField(max_length=255, blank=True, editable=False)
     description = models.TextField(blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)

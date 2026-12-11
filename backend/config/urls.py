@@ -1,7 +1,14 @@
 from django.contrib import admin
 from django.urls import path
-from core import views, media_views, account_views, email_views, personal_views
+from core import views, media_views, account_views, email_views, personal_views, organization_views
 urlpatterns = [
+    path("api/v1/account/organizations/", organization_views.organizations),
+    path("api/v1/account/organizations/<int:pk>/", organization_views.organization),
+    path("api/v1/account/organizations/<int:pk>/members/", organization_views.members),
+    path("api/v1/account/organizations/<int:pk>/members/<int:member_id>/", organization_views.member_detail),
+    path("api/v1/account/organizations/<int:pk>/logo/", organization_views.logo),
+    path("api/v1/public/organizations/<slug:handle>/", organization_views.public_profile),
+    path("api/v1/public/organizations/<slug:handle>/logo/", organization_views.public_logo),
     path("api/v1/account/avatar/", personal_views.avatar),
     path("api/v1/account/campaigns/", personal_views.campaigns),
     path("api/v1/account/contributions/", personal_views.contributions),

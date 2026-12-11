@@ -53,10 +53,10 @@ Critère : inscription puis connexion, rechargement sans perte de session, modif
 
 ## L04 — Organisations et rôles — v0.4.0 — En cours (L03)
 - [x] L04.01 Modèles Organization, OrganizationMembership et OrganizationInvitation présents.
-- [ ] L04.02 Création d'organisation et adhésion propriétaire atomiques, profil et édition organisation.
-- [ ] L04.03 Liste de mes organisations, changement de contexte personnel/organisation.
+- [x] L04.02 Création d'organisation et adhésion propriétaire atomiques, profil et édition organisation.
+- [x] L04.03 Liste de mes organisations, changement de contexte personnel/organisation.
 - [ ] L04.04 Invitations email à usage unique et durée limitée, acceptation par utilisateur authentifié dont email vérifié correspond.
-- [ ] L04.05 Gestion des membres, modification des rôles, révocation, protection du dernier propriétaire.
+- [ ] L04.05 Gestion des membres, modification des rôles, révocation, protection du dernier propriétaire (première API/UI présentes ; invitations et transfert de propriété à finaliser selon périmètre).
 - [ ] L04.06 Contrôles objet par objet et matrice de permissions côté serveur ; propriétaire/admin/gestionnaire/lecteur proposés.
 Critère : deux membres de rôles différents ne peuvent accéder qu'aux données et actions autorisées ; un membre révoqué perd l'accès.
 
@@ -184,6 +184,13 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Interface Mon compte : photo, états vides et historiques. 7 tests backend écrits ; CI à vérifier.
 - L03.05 : code initial des historiques présent ; la gestion des cagnottes et l'espace organisation dépendent de L04/L05. Le stockage S3 et les protections anti-abus distribuées restent ouverts. SMTP réel toujours non testé.
 
+## Tranche L04-A — Organisations
+- CI L03-C réussie : 44 tests SQLite/PostgreSQL, build et intégration (48859486944).
+- Création avec email vérifié, propriétaire automatique et transaction atomique ; identifiant public unique et stable, profil public /o/[handle] (URL provisoire, @handle affiché), logo WebP 512 px cible 80 Kio. Organisation historique sans handle conservée ; stratégie de migration à compléter si nécessaire.
+- Espace Mes organisations paginé, ouverture d'un contexte organisationnel, modification du profil, gestion des rôles et retrait de membres existants. Owner immuable pour cette tranche ; admin ne peut gérer que editor/viewer. Les emails sont visibles uniquement par managers ou le membre concerné.
+- Profil public avec cagnottes publiées uniquement ; pas de données privées. 9 nouveaux tests écrits, CI à vérifier.
+- Invitations Resend, acceptation, transfert éventuel de propriété, gestion des cagnottes et statistiques de collecte restent ouverts. L'URL /@handle/slug reste à étudier sans casser les liens existants.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -205,4 +212,4 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI L03-B/C, puis organisations L04. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI L04-A, puis invitations Resend L04-B et gestion des cagnottes L05. Verrouillage des dépendances et identité graphique restent ouverts.
