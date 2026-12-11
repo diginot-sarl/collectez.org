@@ -1,0 +1,144 @@
+# Collectez.org — Plan d'implémentation V1
+
+Date de référence : 11 décembre 2026.
+Dépôt : https://github.com/diginot-sarl/collectez.org — branche main.
+Socle de référence : 935a3c90360c1768a415ac97c13788ec467874d7.
+
+## Objectif et périmètre
+
+Plateforme de crowdfunding pour la RDC, en français. Don sans compte, paiement par redirection epaie.link avec saisie du montant seul. Publication réservée à un utilisateur authentifié disposant d'un numéro de réception congolais. Organisations administrées par des utilisateurs invités et dotés de rôles. Next.js, TypeScript, shadcn/ui, Tailwind CSS, Mage Icons ; Django/DRF et PostgreSQL (choix backend proposé et déjà amorcé, à confirmer). Firebase Analytics côté navigateur. Design system dérivé de principe_crowdfunding.webp.
+USD/CDF, rôles et modalités de reversement à valider. Pas de paiement récurrent, portefeuille interne, application mobile native ou extension internationale dans la V1 sans décision explicite.
+
+## Règles de suivi
+
+- [ ] = à faire ; [x] = code ou document effectivement présent, pas nécessairement testé.
+- Statut de chaque lot : à faire / en cours / à valider / bloqué / terminé.
+- Terminé signifie : critères d'acceptation satisfaits, tests exécutés avec succès, intégration vérifiée, documentation mise à jour et commit identifié.
+- Une tâche possède un identifiant stable Lxx.yy. Mettre à jour ce fichier à chaque livraison, avec le commit, les tests réellement lancés et les blocages.
+- Préserver l'historique Git ; pas de force push. Utiliser des branches de travail et PR pour changements risqués ; main doit rester déployable dès que la baseline est validée.
+- Ne pas compter les tâches écrites comme validées. Les numéros de versions ci-dessous sont des jalons proposés, non des tags publiés.
+
+## L01 — Socle technique et qualité — v0.1.0 — En cours
+- [x] L01.01 Initialiser le dépôt, README et .gitignore.
+- [x] L01.02 Créer le socle Django/DRF et Next.js.
+- [ ] L01.03 Confirmer Django/PostgreSQL, versions compatibles et stratégie de déploiement.
+- [ ] L01.04 Installer et verrouiller les dépendances ; générer les migrations initiales ; préparer les données de référence.
+- [ ] L01.05 Configurer les environnements local, staging et production, secrets et connexion API sécurisée (session/CSRF ou autre stratégie validée).
+- [ ] L01.06 Exécuter les tests existants, corriger les erreurs, lancer build/typecheck et démarrage réel.
+- [ ] L01.07 Ajouter CI GitHub Actions : tests backend PostgreSQL, vérification migrations, frontend typecheck/build, contrôle des dépendances.
+- [ ] L01.08 Documenter installation, variables d'environnement, commandes, conventions.
+Critère : installation reproductible depuis clone vierge ; CI verte, API health et pages accessibles.
+
+## L02 — Design system et espace public — v0.2.0 — En cours (après L01)
+- [x] L02.01 Tokens lime, vert foncé, blanc, noir, surfaces neutres ; première documentation.
+- [x] L02.02 Première version accueil, liste et détail des cagnottes, header/footer.
+- [ ] L02.03 Finaliser typographie, photographie du hero et illustrations sous licence, logo et favicon.
+- [ ] L02.04 Composants shadcn/ui réutilisables : boutons, champs, cartes, dialogue, drawer, tabs, toasts, états vides/chargement/erreur ; Mage Icons exclusivement.
+- [ ] L02.05 Accueil : hero, fonctionnement, cagnottes mises en avant selon règles réelles, FAQ, appels à l'action ; aucun chiffre fictif.
+- [ ] L02.06 Catalogue : recherche, filtres catégories, tri, pagination ; détails : organisateur, description, objectif, collecte, partage, contributions/messages publics.
+- [ ] L02.07 Pages 404 et erreur, responsive, navigation clavier, contraste, SEO de base.
+Critère : pages publiques fonctionnelles sur mobile et desktop, données réelles ou états vides honnêtes, cohérence avec la référence graphique.
+
+## L03 — Authentification et espace utilisateur — v0.3.0 — À faire (L01)
+- [ ] L03.01 Inscription email/mot de passe, validation et unicité, connexion/déconnexion, persistance de session.
+- [ ] L03.02 Vérification email et récupération/réinitialisation de mot de passe, jetons expirants, limitations anti-abus.
+- [ ] L03.03 Pages login, signup, mot de passe oublié et réinitialisation.
+- [ ] L03.04 Mon compte, édition profil et numéro, changement de mot de passe.
+- [ ] L03.05 Navigation et routes protégées, liste de mes cagnottes et historique de mes contributions liées au compte ; ne pas rattacher automatiquement des dons invités par simple correspondance email.
+- [ ] L03.06 Tests sécurité sessions/CSRF et accès intercomptes.
+Critère : inscription puis connexion, rechargement sans perte de session, modification du profil, accès non autorisés refusés.
+
+## L04 — Organisations et rôles — v0.4.0 — En cours (L03)
+- [x] L04.01 Modèles Organization, OrganizationMembership et OrganizationInvitation présents.
+- [ ] L04.02 Création d'organisation et adhésion propriétaire atomiques, profil et édition organisation.
+- [ ] L04.03 Liste de mes organisations, changement de contexte personnel/organisation.
+- [ ] L04.04 Invitations email à usage unique et durée limitée, acceptation par utilisateur authentifié dont email vérifié correspond.
+- [ ] L04.05 Gestion des membres, modification des rôles, révocation, protection du dernier propriétaire.
+- [ ] L04.06 Contrôles objet par objet et matrice de permissions côté serveur ; propriétaire/admin/gestionnaire/lecteur proposés.
+Critère : deux membres de rôles différents ne peuvent accéder qu'aux données et actions autorisées ; un membre révoqué perd l'accès.
+
+## L05 — Cycle de vie des cagnottes — v0.5.0 — En cours (L03–L04)
+- [x] L05.01 Modèles Campaign/CampaignType et service initial de publication.
+- [ ] L05.02 Catégories administrables et données initiales.
+- [ ] L05.03 Création de brouillon personnel ou organisation : titre, description, catégorie, objectif, devise autorisée, image, numéro de réception.
+- [ ] L05.04 Téléversement image sécurisé, taille/format, stockage et suppression.
+- [ ] L05.05 Aperçu, édition, publication authentifiée, URL unique, contrôle du numéro +243 côté serveur et règles de contrôle du bénéficiaire.
+- [ ] L05.06 Registre des cagnottes personnelles/organisation, clôture et partage ; règles de modification après premier paiement.
+- [ ] L05.07 Validation de la destination de réception et permissions sur les modifications sensibles ; historique d'audit.
+Critère : création → brouillon → publication → consultation publique → clôture ; aucune publication sans droit et numéro valide ; cagnotte clôturée non payable.
+
+## L06 — Contribution et ePaie — v0.6.0 — À faire, dépendance externe (L05)
+- [x] L06.01 Modèles Contributor/Payment et agrégation initiale des paiements confirmés.
+- [ ] L06.02 Vérifier la documentation redirect et les paramètres réels, credentials sandbox, devises, minimums, frais, notifications, vérification, destination de réception et modalités de reversement.
+- [ ] L06.03 Définir le flux financier : paiement direct ou collecte puis reversement selon contrat, responsabilités et contrôle bénéficiaire. Pas de portefeuille interne par défaut.
+- [ ] L06.04 Page paiement avec montant uniquement ; don invité ou authentifié ; montant/devise/campagne validés côté serveur.
+- [ ] L06.05 Créer transaction pending avec référence unique et rediriger vers URL prestataire autorisée ; secrets uniquement serveur.
+- [ ] L06.06 Implémenter confirmation serveur authentifiée selon contrat, vérifier référence, montant, devise et destination si disponible ; traitement idempotent et atomique.
+- [ ] L06.07 Pages résultat : en attente, succès confirmé, échec, annulation ; retour navigateur jamais preuve de paiement.
+- [ ] L06.08 Historique, rapprochement avec prestataire, gestion des échecs/expirations/remboursements selon contrat, montant collecté cohérent et aucune double comptabilisation.
+- [ ] L06.09 Tester sandbox : invité, connecté, callback répété/falsifié, montant erroné, interruption, concurrence, échec, fermeture de campagne.
+Critère : scénario sandbox complet, aucune collecte affichée avant confirmation fiable ; validation financière et contractuelle avant activation réelle.
+
+## L07 — Contributions, messages, partage — v0.7.0 — À faire (L06)
+- [ ] L07.01 Afficher liste des contributions confirmées selon choix d'anonymat, nombre de contributeurs et progression.
+- [ ] L07.02 Définir règle de visibilité et messages de soutien, saisie optionnelle hors écran de paiement minimal, modération.
+- [ ] L07.03 Partage WhatsApp, copie du lien, partage natif si disponible ; aperçu Open Graph.
+- [ ] L07.04 Historique de contribution et reçu/confirmation selon données réellement accessibles, sans promesse de reçu fiscal.
+Critère : aucune donnée privée exposée, messages et partage fonctionnels, agrégats exacts.
+
+## L08 — Notifications et administration — v0.8.0 — À faire (L04–L07)
+- [ ] L08.01 Notifications internes et statut lu/non lu.
+- [ ] L08.02 Emails transactionnels : invitations, sécurité du compte, publication, confirmations selon règles de disponibilité.
+- [ ] L08.03 Espace administration distinct : comptes, organisations, catégories, campagnes, paiements et messages.
+- [ ] L08.04 Recherche, filtres, pagination, modération/signalements, suspension et justification, accès restreint aux données sensibles.
+- [ ] L08.05 Journal d'actions sensibles et audit des transactions ; export financier autorisé et traçable.
+Critère : administrateur habilité peut traiter une campagne signalée et contrôler une transaction sans pouvoir fabriquer une confirmation de paiement.
+
+## L09 — Analytics, conformité et SEO — v0.9.0 — En cours (transversal)
+- [x] L09.01 Initialisation client Firebase Analytics conditionnelle ; configuration publique prévue, désactivée par défaut.
+- [ ] L09.02 Configuration du projet Firebase et événements contrôlés : accueil, catalogue, détail, clic création, publication, début et résultat de paiement vérifié.
+- [ ] L09.03 Tester collecte DebugView, éviter PII, URL à jeton et double comptage ; gérer obligations de consentement et information.
+- [ ] L09.04 Pages conditions d'utilisation, politique de confidentialité, contact/support, règles de campagnes et remboursements conformes au contrat.
+- [ ] L09.05 Confirmer règles RDC applicables, KYC/contrôle bénéficiaire, traitement de données, fraude et responsabilités financières avec interlocuteurs compétents.
+- [ ] L09.06 SEO public : metadata, sitemap, robots, canonical, partage ; noindex espaces privés et pages de paiement.
+Critère : événements vérifiés et documents/règles validés avant production.
+
+## L10 — Recette, sécurité et performance — v1.0.0-rc.1 — À faire (L01–L09)
+- [ ] L10.01 Tests unitaires, API, intégration PostgreSQL et E2E (visiteur, utilisateur, rôles et administrateur).
+- [ ] L10.02 Vérifications OWASP : permissions objet, XSS, CSRF, injections, fichiers, brute force, limitation requêtes, secrets et journaux.
+- [ ] L10.03 Paiements : idempotence, concurrence, rapprochement, remboursement, erreur du prestataire ; tests de non-régression.
+- [ ] L10.04 Accessibilité, responsive (360/768/1440 px), navigateurs, réseaux mobiles lents ; optimisation images et requêtes.
+- [ ] L10.05 Corriger anomalies bloquantes et critiques ; établir PV de recette et liste des anomalies restantes.
+Critère : tests et builds verts, aucun défaut critique ouvert, validation fonctionnelle et sécurité.
+
+## L11 — Préproduction et mise en production — v1.0.0 — À faire (L10)
+- [ ] L11.01 Docker, reverse proxy, HTTPS, domaine collectez.org, base PostgreSQL, stockage médias, SMTP et secrets.
+- [ ] L11.02 Migrations staging, sauvegardes et test de restauration, logs et alertes, healthchecks, supervision, rollback.
+- [ ] L11.03 Recette utilisateur de bout en bout en staging et vérification des paiements sandbox.
+- [ ] L11.04 Validation ePaie/KYC/versement, activation des credentials production en dehors du dépôt public.
+- [ ] L11.05 Déploiement contrôlé et transaction réelle de faible montant autorisée, vérification du rapprochement et du bénéficiaire.
+- [ ] L11.06 Tag v1.0.0, release notes, documentation opérationnelle et transfert.
+Critère : production validée, sauvegarde/restauration éprouvées, paiement et versement contrôlés, possibilité de rollback.
+
+## L12 — Stabilisation post-lancement — v1.0.x — À faire (L11)
+- [ ] L12.01 Suivre erreurs, disponibilité, paiements en attente et alertes de fraude.
+- [ ] L12.02 Corriger anomalies et publier correctifs avec tests.
+- [ ] L12.03 Analyser tunnel de conversion via analytics sans données personnelles.
+- [ ] L12.04 Prioriser V1.1 selon retours, sans élargir la V1 implicitement.
+Critère : incidents suivis, transactions rapprochées et backlog post-lancement priorisé.
+
+## Journal des livraisons
+
+| Commit | Contenu | Validation |
+|---|---|---|
+| 48aed08 | Initialisation dépôt | Commit publié |
+| 156d1e3 | Modèles Django, publication, API publique, tests écrits | Non exécuté |
+| 935a3c9 | Next.js, pages publiques, design system, préparation Analytics | Build et tests non exécutés |
+
+## Blocages et décisions à confirmer
+- Contrat ePaie Redirect non vérifié à la date de référence ; credentials sandbox et règles de reversement nécessaires.
+- Choix Django recommandé et amorcé ; validation utilisateur définitive attendue.
+- USD/CDF, restrictions exactes RDC, contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
+- Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
+- Aucun test ni build exécuté à la date de référence. Aucun déploiement ni paiement réel validé.
+- Prochaine action : L01.03–L01.08, stabiliser et tester la base avant de déclarer un lot terminé.
