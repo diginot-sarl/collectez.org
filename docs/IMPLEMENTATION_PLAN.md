@@ -157,6 +157,13 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Le stockage est local par défaut ; ne pas exposer MEDIA_ROOT directement, y compris en production.
 - Aucun paiement activé.
 
+## Tranche L02 — Navigation et accueil
+- Correction des tests de téléchargement streaming : consommation du flux via streaming_content au lieu de response.close() direct (fermeture de connexion PostgreSQL dans run 48856293722). Vérification du contenu WebP et cache privé ajoutées. CI de correction à vérifier.
+- Accueil : sections et rythme repris de la référence principale, nombre réel de cagnottes publiées (pas de chiffre fictif), FAQ et étapes factorisées.
+- Navigation responsive (menu mobile, page active, accessibilité), footer noir, composants Brand, FaqList, HowItWorksSteps, taille icon du Button, pages /about, /how-it-works, /faq, 404 et chargement.
+- La photo définitive du hero, le logo final, la typographie, les illustrations et la validation visuelle restent ouverts. Dégradé temporaire, aucune photo de la référence copiée. Pas de lien vers un parcours de création non implémenté ; CTA de création à connecter avec L03/L05.
+- Page Contact et composants shadcn/ui complémentaires restent à faire. Paiements non activés.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -166,12 +173,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 | 935a3c9 | Next.js, pages publiques, design system, préparation Analytics | Build et tests non exécutés |
 | b8f8a9d | Migration initiale, tests supplémentaires, configuration API et CI | CI réussie (run 48852498498, commit cb1c4c9) |
 | d095496 | Catalogue, filtres, pagination et détail | CI réussie (48853084141) |
-| 9a50e44 | Pipeline WebP, API galerie, stockage local et visionneuse | CI en cours (48856179172) |
+| 9a50e44 | Pipeline WebP, API galerie, stockage local et visionneuse | Frontend réussi ; échec PostgreSQL sur test streaming (voir run 48856293722, commit c541e77) |
 
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.
 - Choix Django recommandé et amorcé ; validation utilisateur définitive attendue.
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
-- Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP : nouvelle CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : vérifier CI du catalogue, verrouiller les dépendances L01.04, poursuivre L02 (médias et galerie, identité graphique).
+- Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP : SQLite et frontend réussis, échec PostgreSQL identifié, correctif publié à vérifier. Aucun déploiement ni paiement réel validé.
+- Prochaine action : vérifier CI du correctif streaming et interface publique, verrouiller les dépendances L01.04, poursuivre L03 et L02 (identité graphique).

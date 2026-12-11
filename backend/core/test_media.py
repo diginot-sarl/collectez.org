@@ -66,14 +66,18 @@ class MediaTests(TestCase):
         self.assertEqual(r.status_code,201,r.content)
         image_url=r.json()["variants"][0]["url"]+"/"
         self.assertNotIn("key",r.json()["variants"][0])
-        self.assertEqual(self.client.get(image_url).status_code,200)
+        private_response = self.client.get(image_url)
+        self.assertEqual(private_response.status_code,200)
+        self.assertEqual(private_response["Cache-Control"],"private, no-store")
+        self.assertTrue(b"".join(private_response.streaming_content))
         self.client.logout()
         self.assertEqual(self.client.get(image_url).status_code,404)
         publish_campaign(self.campaign.pk,self.owner)
         response=self.client.get(image_url)
         self.assertEqual(response.status_code,200)
         self.assertEqual(response["Content-Type"],"image/webp")
-        response.close()
+        with Image.open(BytesIO(b"".join(response.streaming_content))) as img:
+            self.assertEqual(img.format,"WEBP")
         self.assertEqual(self.client.get("/api/v1/campaigns/cause/").json()["gallery"][0]["caption"],"Une photo")
 
     def test_permission_and_delete(self):
