@@ -178,6 +178,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - L03.02 et L03.03 : code initial présent, validation et limitation distribuée encore ouvertes. Historique et avatar restent ouverts. L04 : invitations via même service.
 - Désactiver suivi des clics/ouvertures sur emails de sécurité côté Resend, valider DNS et délivrabilité. Les liens de vérification nécessitent la session du compte ; connexion dans un autre onglet possible.
 
+## Tranche L03-C — Avatar et historiques privés
+- Avatar : upload/remplacement/suppression, pipeline WebP partagé, variante de côté maximal 512 px sans agrandissement, cible indicative 60 Kio, stockage privé et accès limité à la session propriétaire.
+- Historique personnel paginé (20 par page) : cagnottes personnelles uniquement, contributions rattachées explicitement au compte (y compris en attente/échouées, statut affiché). Aucun rattachement automatique des dons invités. API protégée, aucune référence prestataire exposée.
+- Interface Mon compte : photo, états vides et historiques. 7 tests backend écrits ; CI à vérifier.
+- L03.05 : code initial des historiques présent ; la gestion des cagnottes et l'espace organisation dépendent de L04/L05. Le stockage S3 et les protections anti-abus distribuées restent ouverts. SMTP réel toujours non testé.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -199,4 +205,4 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI L03-A et L03-B, compléter profil/historique, puis organisations L04. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI L03-B/C, puis organisations L04. Verrouillage des dépendances et identité graphique restent ouverts.

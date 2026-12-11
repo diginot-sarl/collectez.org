@@ -9,7 +9,7 @@ WIDTHS = (320, 640, 1280, 1600)
 TARGETS = (80 * 1024, 150 * 1024, 250 * 1024, 350 * 1024)
 FORMATS = {"JPEG", "PNG", "WEBP"}
 
-def optimize_image(upload):
+def optimize_image(upload, widths=WIDTHS, targets=TARGETS):
     raw = upload.read(MAX_BYTES + 1)
     if not raw or len(raw) > MAX_BYTES:
         raise ValidationError("Image vide ou supérieure à 10 Mo.")
@@ -30,7 +30,7 @@ def optimize_image(upload):
             clean.paste(converted)
         variants = []
         seen = set()
-        for width, target in zip(WIDTHS, TARGETS):
+        for width, target in zip(widths, targets):
             variant = clean.copy()
             variant.thumbnail((width, width), Image.Resampling.LANCZOS)
             if variant.size in seen:

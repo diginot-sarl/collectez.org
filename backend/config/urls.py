@@ -1,7 +1,10 @@
 from django.contrib import admin
 from django.urls import path
-from core import views, media_views, account_views, email_views
+from core import views, media_views, account_views, email_views, personal_views
 urlpatterns = [
+    path("api/v1/account/avatar/", personal_views.avatar),
+    path("api/v1/account/campaigns/", personal_views.campaigns),
+    path("api/v1/account/contributions/", personal_views.contributions),
     path("api/v1/auth/verification/resend/", email_views.resend_verification),
     path("api/v1/auth/verification/confirm/", email_views.verify_email),
     path("api/v1/auth/password/forgot/", email_views.forgot_password),

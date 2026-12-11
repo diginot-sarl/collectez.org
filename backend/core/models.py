@@ -28,6 +28,7 @@ class User(AbstractUser):
     email = models.EmailField(unique=True)
     phone = models.CharField(max_length=13, validators=[phone_validator], blank=True)
     email_verified_at = models.DateTimeField(null=True, blank=True)
+    avatar_key = models.CharField(max_length=255, blank=True, editable=False)
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
     objects = UserManager()

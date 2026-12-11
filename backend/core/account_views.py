@@ -36,7 +36,8 @@ def user_data(user):
     if not user.is_authenticated:
         return None
     return {"id": user.pk, "email": user.email, "first_name": user.first_name,
-        "last_name": user.last_name, "phone": user.phone, "email_verified": user.email_verified_at is not None}
+        "last_name": user.last_name, "phone": user.phone, "email_verified": user.email_verified_at is not None,
+        "has_avatar": bool(user.avatar_key)}
 
 def response(request, status=200):
     return JsonResponse({"user": user_data(request.user), "csrf_token": get_token(request)}, status=status)
