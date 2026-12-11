@@ -6,12 +6,16 @@ Plateforme de financement participatif destinée à la République démocratique
 
 - `frontend/` : Next.js, TypeScript, Tailwind CSS, shadcn/ui, Mage Icons.
 - `backend/` : Django 5.2 LTS, Django REST Framework, PostgreSQL en production.
-- Paiements : epaie.link (redirection et confirmation côté serveur, contrat à vérifier).
+- Paiements : ePayLink Checkout Modale (mode A), webhook HMAC, destination multi-bénéficiaires à confirmer.
 - Firebase Analytics côté navigateur, sans données personnelles.
 
 ## Principes
 
 Les dons sont accessibles sans compte. La publication d'une cagnotte nécessite un compte utilisateur et un numéro de réception congolais. Les organisations possèdent des membres et des rôles distincts. Les montants collectés proviennent exclusivement des paiements confirmés par le serveur.
+
+## Feuille de route
+
+[Plan final d'implémentation](docs/IMPLEMENTATION_PLAN.md) · [Médias WebP et paiement](docs/media-and-epaylink.md)
 
 ## État
 

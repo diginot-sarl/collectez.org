@@ -1,6 +1,6 @@
 # Architecture V1 — décisions proposées
 
-Django 5.2 LTS / DRF et PostgreSQL en production, SQLite en développement. Next.js App Router / shadcn/ui / Tailwind / Mage Icons. Français, RDC uniquement, fuseau Africa/Kinshasa. Les devises CDF et USD sont proposées sous réserve de validation epaie.link.
+Django 5.2 LTS / DRF et PostgreSQL en production, SQLite en développement. Next.js App Router / shadcn/ui / Tailwind / Mage Icons. Français, RDC uniquement, fuseau Africa/Kinshasa. Les devises CDF et USD sont documentées par ePayLink v1.1 ; disponibilité marchande à vérifier.
 
 ## Permissions
 - Propriétaire : organisation, invitations, membres et paramètres de réception.
@@ -11,10 +11,12 @@ Django 5.2 LTS / DRF et PostgreSQL en production, SQLite en développement. Next
 - Création d'organisation et adhésion propriétaire dans une transaction; invitations à usage unique, expirantes, jeton haché. Règles d'invitation et endpoints à implémenter.
 
 ## Paiement
-Documentation : https://epaie.link/documentation/redirect/
-Contrat inaccessible lors de l'initialisation. Ne pas inventer les endpoints, signatures, paramètres ni les possibilités de versement.
-Le parcours cible : montant seul dans la devise de la cagnotte, paiement en attente, redirection vers l'URL validée du prestataire, vérification serveur authentifiée, contrôle de référence / montant / devise, transition idempotente, agrégation des seuls paiements confirmés.
-Le retour navigateur n'est pas une confirmation. Le numéro de réception +243 n'est pas une preuve de vérification du bénéficiaire. Vérifier le KYC, le règlement et les règles de remboursement avant activation réelle.
+Checkout Modale (mode A), décision utilisateur du 11 décembre 2026. Documentation reçue : epaielink - prerequis.pdf, epaielink - reference.pdf, epaielink - modale.pdf (v1.1).
+Le parcours cible : montant seul dans la devise de la cagnotte, paiement local en attente, POST PaymentIntent signé, checkout_url validée, SDK epaylink.js du domaine checkout et ePayLink.open avec un objet unique. Callback JS UX seulement, confirmation par webhook HMAC vérifié, contrôle des références/montant/devise, transition atomique idempotente. GET statut pour rapprochement. Origines frame dev/prod à configurer. Nouvel intent après échec ou annulation.
+Le numéro +243 n'est pas une preuve de vérification du bénéficiaire. Le champ mobile_money_receiver_phone est mentionné pour ventes directes ; sa surcharge par cagnotte n'est pas documentée. Bloquer les paiements réels avant validation du mécanisme multi-bénéficiaires, KYC, règlement, frais et remboursement.
+
+## Médias
+Conversion WebP et compression côté Django/Pillow pour toutes les images raster téléversées ; variantes responsive, stockage objet compatible S3 proposé, Next Image pour livraison. Voir docs/media-and-epaylink.md.
 
 ## Données et vie privée
 Ne pas exposer les numéros de réception, emails ni identifiants de paiement dans l'API publique. Analytics ne reçoit aucun email, téléphone ou contenu de message. Ne pas inclure les jetons d'invitation ou de paiement dans les URL mesurées. Vérifier les obligations applicables avant mise en production.

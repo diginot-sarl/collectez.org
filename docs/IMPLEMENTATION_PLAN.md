@@ -1,4 +1,4 @@
-# Collectez.org — Plan d'implémentation V1
+# Collectez.org — Plan final d'implémentation V1
 
 Date de référence : 11 décembre 2026.
 Dépôt : https://github.com/diginot-sarl/collectez.org — branche main.
@@ -6,8 +6,8 @@ Socle de référence : 935a3c90360c1768a415ac97c13788ec467874d7.
 
 ## Objectif et périmètre
 
-Plateforme de crowdfunding pour la RDC, en français. Don sans compte, paiement par redirection epaie.link avec saisie du montant seul. Publication réservée à un utilisateur authentifié disposant d'un numéro de réception congolais. Organisations administrées par des utilisateurs invités et dotés de rôles. Next.js, TypeScript, shadcn/ui, Tailwind CSS, Mage Icons ; Django/DRF et PostgreSQL (choix backend proposé et déjà amorcé, à confirmer). Firebase Analytics côté navigateur. Design system dérivé de principe_crowdfunding.webp.
-USD/CDF, rôles et modalités de reversement à valider. Pas de paiement récurrent, portefeuille interne, application mobile native ou extension internationale dans la V1 sans décision explicite.
+Plateforme de crowdfunding pour la RDC, en français. Don sans compte, paiement par Checkout Modale ePayLink (mode A) avec saisie du montant seul. Publication réservée à un utilisateur authentifié disposant d'un numéro de réception congolais. Organisations administrées par des utilisateurs invités et dotés de rôles. Next.js, TypeScript, shadcn/ui, Tailwind CSS, Mage Icons ; Django/DRF et PostgreSQL (choix backend proposé et déjà amorcé, à confirmer). Firebase Analytics côté navigateur. Design system dérivé de principe_crowdfunding.webp.
+USD/CDF documentés par ePayLink ; rôles, disponibilité effective par compte marchand et modalités de reversement à valider. Toutes les images raster publiques téléversées doivent être compressées et converties en WebP côté serveur. Référence fonctionnelle complémentaire : https://www.cotizup.com/@asso-villages-afrique/offrons-200-fauteuils-roulants-aux-personnes-pauvres-des-villages-les-plus-recules-du-bangladesh (galerie, actualités, contributions, partage ; pas de copie de sa charte). Pas de paiement récurrent, portefeuille interne, application mobile native ou extension internationale dans la V1 sans décision explicite.
 
 ## Règles de suivi
 
@@ -37,6 +37,8 @@ Critère : installation reproductible depuis clone vierge ; CI verte, API health
 - [ ] L02.05 Accueil : hero, fonctionnement, cagnottes mises en avant selon règles réelles, FAQ, appels à l'action ; aucun chiffre fictif.
 - [ ] L02.06 Catalogue : recherche, filtres catégories, tri, pagination ; détails : organisateur, description, objectif, collecte, partage, contributions/messages publics.
 - [ ] L02.07 Pages 404 et erreur, responsive, navigation clavier, contraste, SEO de base.
+- [ ] L02.08 Détail façon CotizUp : galerie avec visionneuse, organisateur et lien public, date, objectif/collecté/restant, pourcentage, nombre réel de contributions, bouton Contribuer visible, partage, sections description/actualités/contributions. Desktop deux colonnes et CTA mobile fixe proposés ; aucun compteur fictif ni badge sans contrôle.
+- [ ] L02.09 Profil public organisation : nom, logo, présentation, lien de partage et cagnottes publiées ; proposer /@handle/slug avec redirection canonique depuis /campaigns/slug, conserver les liens existants.
 Critère : pages publiques fonctionnelles sur mobile et desktop, données réelles ou états vides honnêtes, cohérence avec la référence graphique.
 
 ## L03 — Authentification et espace utilisateur — v0.3.0 — À faire (L01)
@@ -61,22 +63,25 @@ Critère : deux membres de rôles différents ne peuvent accéder qu'aux donnée
 - [x] L05.01 Modèles Campaign/CampaignType et service initial de publication.
 - [ ] L05.02 Catégories administrables et données initiales.
 - [ ] L05.03 Création de brouillon personnel ou organisation : titre, description, catégorie, objectif, devise autorisée, image, numéro de réception.
-- [ ] L05.04 Téléversement image sécurisé, taille/format, stockage et suppression.
+- [ ] L05.04 Pipeline média sécurisé Pillow : validation réelle du format, orientation EXIF, redimensionnement sans agrandissement, compression, conversion WebP, suppression métadonnées, stockage et suppression. Voir docs/media-and-epaylink.md.
 - [ ] L05.05 Aperçu, édition, publication authentifiée, URL unique, contrôle du numéro +243 côté serveur et règles de contrôle du bénéficiaire.
 - [ ] L05.06 Registre des cagnottes personnelles/organisation, clôture et partage ; règles de modification après premier paiement.
 - [ ] L05.07 Validation de la destination de réception et permissions sur les modifications sensibles ; historique d'audit.
+- [ ] L05.08 Galerie CampaignMedia : couverture, photos complémentaires, ordre, légende, remplacement/suppression autorisés, aperçu.
+- [ ] L05.09 Variantes WebP et tests du pipeline pour photos, avatars et logos ; Next Image responsive/lazy-loading hors hero ; objectif de poids et tests visuels.
 Critère : création → brouillon → publication → consultation publique → clôture ; aucune publication sans droit et numéro valide ; cagnotte clôturée non payable.
 
-## L06 — Contribution et ePaie — v0.6.0 — À faire, dépendance externe (L05)
+## L06 — Contribution et ePayLink Checkout Modale — v0.6.0 — En cours, dépendance externe (L05)
 - [x] L06.01 Modèles Contributor/Payment et agrégation initiale des paiements confirmés.
-- [ ] L06.02 Vérifier la documentation redirect et les paramètres réels, credentials sandbox, devises, minimums, frais, notifications, vérification, destination de réception et modalités de reversement.
+- [ ] L06.02 Contrat mode A v1.1 reçu (prérequis, référence et modale) : valider credentials UAT, origines frame, minimums, frais, destination et modalités de reversement ; voir documentation technique consolidée.
 - [ ] L06.03 Définir le flux financier : paiement direct ou collecte puis reversement selon contrat, responsabilités et contrôle bénéficiaire. Pas de portefeuille interne par défaut.
 - [ ] L06.04 Page paiement avec montant uniquement ; don invité ou authentifié ; montant/devise/campagne validés côté serveur.
-- [ ] L06.05 Créer transaction pending avec référence unique et rediriger vers URL prestataire autorisée ; secrets uniquement serveur.
-- [ ] L06.06 Implémenter confirmation serveur authentifiée selon contrat, vérifier référence, montant, devise et destination si disponible ; traitement idempotent et atomique.
-- [ ] L06.07 Pages résultat : en attente, succès confirmé, échec, annulation ; retour navigateur jamais preuve de paiement.
+- [ ] L06.05 Créer transaction pending et PaymentIntent par POST signé HMAC sur body brut ; référence unique ; stocker id prestataire ; valider checkout_url HTTPS de l’environnement ; charger epaylink.js et ouvrir ePayLink.open({ checkoutUrl, onSuccess, onCancel, onError }) (objet unique). Secrets serveur. Ne jamais réutiliser un intent échoué/annulé/expiré.
+- [ ] L06.06 Webhook HTTPS, signature HMAC sur octets bruts et timestamp ±5 min, comparaison constante ; vérifier external_reference, payment_intent_id, transaction_id, montant, devise et destination si disponible ; traitement idempotent atomique. GET statut signé pour rapprochement ; pas de confirmation à partir du JS.
+- [ ] L06.07 États UI : attente, succès confirmé, échec, annulation ; callbacks modale UX seulement, interrogation backend bornée, retry avec nouvel intent après échec/annulation ; aucune réussite basée sur le navigateur.
 - [ ] L06.08 Historique, rapprochement avec prestataire, gestion des échecs/expirations/remboursements selon contrat, montant collecté cohérent et aucune double comptabilisation.
-- [ ] L06.09 Tester sandbox : invité, connecté, callback répété/falsifié, montant erroné, interruption, concurrence, échec, fermeture de campagne.
+- [ ] L06.09 Tester UAT : iframe/CSP sur origines autorisées, invité, connecté, webhook répété/falsifié/expiré, montant erroné, interruption, concurrence, échec, fermeture de campagne, mobile.
+- [ ] L06.10 Stocker destination de réception validée et figée par transaction ; ne jamais supposer que mobile_money_receiver_phone est surchargeable par PaymentIntent. Si pas de mécanisme contractuel multi-bénéficiaires, bloquer encaissement réel.
 Critère : scénario sandbox complet, aucune collecte affichée avant confirmation fiable ; validation financière et contractuelle avant activation réelle.
 
 ## L07 — Contributions, messages, partage — v0.7.0 — À faire (L06)
@@ -84,6 +89,8 @@ Critère : scénario sandbox complet, aucune collecte affichée avant confirmati
 - [ ] L07.02 Définir règle de visibilité et messages de soutien, saisie optionnelle hors écran de paiement minimal, modération.
 - [ ] L07.03 Partage WhatsApp, copie du lien, partage natif si disponible ; aperçu Open Graph.
 - [ ] L07.04 Historique de contribution et reçu/confirmation selon données réellement accessibles, sans promesse de reçu fiscal.
+- [ ] L07.05 Actualités de cagnotte (CampaignUpdate) : texte, date, auteur autorisé, photos WebP, lien vidéo externe optionnel, modification/modération, liste publique chronologique.
+- [ ] L07.06 Tri des contributions (récentes, anciennes, montants si publics, avec messages), pagination ; anonymat nom/montant séparé si données disponibles. Pour un invité sans données, affichage anonyme par défaut.
 Critère : aucune donnée privée exposée, messages et partage fonctionnels, agrégats exacts.
 
 ## L08 — Notifications et administration — v0.8.0 — À faire (L04–L07)
@@ -127,6 +134,13 @@ Critère : production validée, sauvegarde/restauration éprouvées, paiement et
 - [ ] L12.04 Prioriser V1.1 selon retours, sans élargir la V1 implicitement.
 Critère : incidents suivis, transactions rapprochées et backlog post-lancement priorisé.
 
+## Règles transversales retenues
+- Le frontend reprend la charte lime/blanc/noir de principe_crowdfunding.webp sur toutes les pages ; la référence CotizUp est fonctionnelle uniquement.
+- Galerie et actualités de cagnotte : proposer CampaignMedia et CampaignUpdate comme nouveaux modèles. Le suivi d'organisations, likes et dons récurrents ne font pas partie du périmètre V1 sans validation.
+- Images : WebP côté serveur obligatoire pour photos et images raster des utilisateurs/organisations/cagnottes/actualités ; pas de dépendance à la seule optimisation du navigateur.
+- Étudier l'intégration financière en parallèle du socle, sans déclencher de paiement réel avant validation de la destination.
+- Lire docs/media-and-epaylink.md pour les critères techniques spécifiques.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -136,9 +150,9 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 | 935a3c9 | Next.js, pages publiques, design system, préparation Analytics | Build et tests non exécutés |
 
 ## Blocages et décisions à confirmer
-- Contrat ePaie Redirect non vérifié à la date de référence ; credentials sandbox et règles de reversement nécessaires.
+- Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.
 - Choix Django recommandé et amorcé ; validation utilisateur définitive attendue.
-- USD/CDF, restrictions exactes RDC, contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
+- USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Aucun test ni build exécuté à la date de référence. Aucun déploiement ni paiement réel validé.
 - Prochaine action : L01.03–L01.08, stabiliser et tester la base avant de déclarer un lot terminé.
