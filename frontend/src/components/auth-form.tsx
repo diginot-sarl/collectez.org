@@ -27,6 +27,7 @@ export function AuthForm({mode}:{mode:"signup"|"login"}){
  <label className="grid gap-2 text-sm font-medium">Adresse email<Input name="email" type="email" required maxLength={254} autoComplete="email" placeholder="vous@exemple.com"/></label>
  <label className="grid gap-2 text-sm font-medium">Mot de passe<Input name="password" type="password" required minLength={signup?8:undefined} maxLength={256} autoComplete={signup?"new-password":"current-password"}/></label>
  {signup&&<label className="grid gap-2 text-sm font-medium">Confirmer le mot de passe<Input name="confirm" type="password" required minLength={8} maxLength={256} autoComplete="new-password"/></label>}
+ {!signup&&<Link href="/forgot-password" className="text-sm font-medium underline">Mot de passe oublié ?</Link>}
  {error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
  <Button disabled={busy} type="submit" size="lg">{busy?"Veuillez patienter…":signup?"Créer mon compte":"Se connecter"}</Button>
  </form><p className="mt-5 text-sm text-muted-foreground">{signup?"Déjà inscrit ?":"Pas encore de compte ?"} <Link className="font-semibold text-foreground underline" href={signup?"/login":"/signup"}>{signup?"Se connecter":"S’inscrire"}</Link></p></div></div></main>

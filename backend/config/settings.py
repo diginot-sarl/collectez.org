@@ -62,3 +62,23 @@ REST_FRAMEWORK = {"DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsA
 # Private storage: do not expose MEDIA_ROOT via a public static route.
 MEDIA_ROOT = Path(os.getenv("DJANGO_MEDIA_ROOT", str(BASE_DIR / "media")))
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+
+# Email: console only in local development unless explicitly opting into Resend.
+EMAIL_BACKEND = ("django.core.mail.backends.console.EmailBackend"
+    if DEBUG and os.getenv("RESEND_SMTP_ENABLED") != "1"
+    else "django.core.mail.backends.smtp.EmailBackend")
+EMAIL_HOST = "smtp.resend.com"
+EMAIL_PORT = 465
+EMAIL_HOST_USER = "resend"
+EMAIL_HOST_PASSWORD = os.getenv("RESEND_API_KEY", "")
+EMAIL_USE_SSL = True
+EMAIL_USE_TLS = False
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Collectez.org <noreply@collectez.org>")
+PUBLIC_SITE_URL = os.getenv("PUBLIC_SITE_URL", "http://localhost:3000" if DEBUG else "https://collectez.org").rstrip("/")
+PASSWORD_RESET_TIMEOUT = 3600
+EMAIL_VERIFICATION_TIMEOUT = 86400
+if not DEBUG and not PUBLIC_SITE_URL.startswith("https://"):
+    raise RuntimeError("PUBLIC_SITE_URL must use HTTPS in production")
+if not DEBUG and not EMAIL_HOST_PASSWORD:
+    raise RuntimeError("RESEND_API_KEY is required in production")

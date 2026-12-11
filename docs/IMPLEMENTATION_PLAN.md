@@ -171,6 +171,13 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Vérification email, réinitialisation, email transactionnel, historique utilisateur et contrôles anti-abus distribués restent ouverts. Ne pas autoriser de paiement réel ou considérer la publication prête pour la production avant contrôles bénéficiaire/email et validation financière.
 - Limites anti-abus locales par adresse de connexion : cache partagé et limitation au reverse proxy nécessaires en production.
 
+## Tranche L03-B — Resend et sécurité email
+- Décision utilisateur : Resend via SMTP natif Django (smtp.resend.com:465, SSL, utilisateur resend, clé exclusivement serveur). Documentation : https://resend.com/docs/send-with-smtp.
+- Vérification email (24 h, état lié au compte, confirmation POST avec session du compte), renvoi, réinitialisation mot de passe (1 h, jeton Django invalidé après changement), liens dans fragments, emails HTML et texte, pages dédiées. Réponse générique de récupération ; limite de demandes locale.
+- 8 nouveaux tests écrits. CI à vérifier. Mode console en local, backend de test Django en mémoire. En production : clé Resend et domaine expéditeur vérifié requis ; aucun envoi réel testé.
+- L03.02 et L03.03 : code initial présent, validation et limitation distribuée encore ouvertes. Historique et avatar restent ouverts. L04 : invitations via même service.
+- Désactiver suivi des clics/ouvertures sur emails de sécurité côté Resend, valider DNS et délivrabilité. Les liens de vérification nécessitent la session du compte ; connexion dans un autre onglet possible.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -188,4 +195,4 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI authentification, vérification email et récupération du mot de passe, puis organisations L04. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI L03-A et L03-B, compléter profil/historique, puis organisations L04. Verrouillage des dépendances et identité graphique restent ouverts.

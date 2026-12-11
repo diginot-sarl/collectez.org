@@ -13,6 +13,7 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_GET, require_POST
 from rest_framework import serializers
 from .models import User, phone_validator
+from .transactional_email import send_verification
 
 class Credentials(serializers.Serializer):
     email = serializers.EmailField(max_length=254)
@@ -35,7 +36,7 @@ def user_data(user):
     if not user.is_authenticated:
         return None
     return {"id": user.pk, "email": user.email, "first_name": user.first_name,
-        "last_name": user.last_name, "phone": user.phone}
+        "last_name": user.last_name, "phone": user.phone, "email_verified": user.email_verified_at is not None}
 
 def response(request, status=200):
     return JsonResponse({"user": user_data(request.user), "csrf_token": get_token(request)}, status=status)
@@ -106,6 +107,7 @@ def signup(request):
     except IntegrityError:
         return JsonResponse({"detail": "Inscription impossible avec ces informations."}, status=400)
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    send_verification(user)
     return response(request, 201)
 
 @never_cache
