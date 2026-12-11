@@ -24,9 +24,9 @@ USD/CDF documentés par ePayLink ; rôles, disponibilité effective par compte m
 - [ ] L01.03 Confirmer Django/PostgreSQL, versions compatibles et stratégie de déploiement.
 - [ ] L01.04 Installer et verrouiller les dépendances ; générer les migrations initiales ; préparer les données de référence.
 - [ ] L01.05 Configurer les environnements local, staging et production, secrets et connexion API sécurisée (session/CSRF ou autre stratégie validée).
-- [ ] L01.06 Exécuter les tests existants, corriger les erreurs, lancer build/typecheck et démarrage réel.
-- [ ] L01.07 Ajouter CI GitHub Actions : tests backend PostgreSQL, vérification migrations, frontend typecheck/build, contrôle des dépendances.
-- [ ] L01.08 Documenter installation, variables d'environnement, commandes, conventions.
+- [x] L01.06 Exécuter les tests existants, corriger les erreurs, lancer build/typecheck et démarrage réel.
+- [x] L01.07 Ajouter CI GitHub Actions : tests backend PostgreSQL, vérification migrations, frontend typecheck/build, contrôle des dépendances.
+- [x] L01.08 Documenter installation, variables d'environnement, commandes, conventions.
 Critère : installation reproductible depuis clone vierge ; CI verte, API health et pages accessibles.
 
 ## L02 — Design system et espace public — v0.2.0 — En cours (après L01)
@@ -39,6 +39,7 @@ Critère : installation reproductible depuis clone vierge ; CI verte, API health
 - [ ] L02.07 Pages 404 et erreur, responsive, navigation clavier, contraste, SEO de base.
 - [ ] L02.08 Détail façon CotizUp : galerie avec visionneuse, organisateur et lien public, date, objectif/collecté/restant, pourcentage, nombre réel de contributions, bouton Contribuer visible, partage, sections description/actualités/contributions. Desktop deux colonnes et CTA mobile fixe proposés ; aucun compteur fictif ni badge sans contrôle.
 - [ ] L02.09 Profil public organisation : nom, logo, présentation, lien de partage et cagnottes publiées ; proposer /@handle/slug avec redirection canonique depuis /campaigns/slug, conserver les liens existants.
+- [x] L02.10 Première implémentation catalogue : recherche, catégories actives, tri par date/participants, pagination, états vides ; détail enrichi (date, organisateur, progression, restant, nombre de participants, partage). Validation CI de cette tranche attendue ; galerie, profil public, actualités et CTA réel restent ouverts.
 Critère : pages publiques fonctionnelles sur mobile et desktop, données réelles ou états vides honnêtes, cohérence avec la référence graphique.
 
 ## L03 — Authentification et espace utilisateur — v0.3.0 — À faire (L01)
@@ -155,12 +156,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 | 48aed08 | Initialisation dépôt | Commit publié |
 | 156d1e3 | Modèles Django, publication, API publique, tests écrits | Non exécuté |
 | 935a3c9 | Next.js, pages publiques, design system, préparation Analytics | Build et tests non exécutés |
-| b8f8a9d | Migration initiale, tests supplémentaires, configuration API et CI | En attente de résultats CI |
+| b8f8a9d | Migration initiale, tests supplémentaires, configuration API et CI | CI réussie (run 48852498498, commit cb1c4c9) |
 
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.
 - Choix Django recommandé et amorcé ; validation utilisateur définitive attendue.
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
-- Aucun test ni build exécuté à la date de référence. Aucun déploiement ni paiement réel validé.
-- Prochaine action : L01.03–L01.08, stabiliser et tester la base avant de déclarer un lot terminé.
+- Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Nouveau catalogue en attente de CI. Aucun déploiement ni paiement réel validé.
+- Prochaine action : vérifier CI du catalogue, verrouiller les dépendances L01.04, poursuivre L02 (médias et galerie, identité graphique).
