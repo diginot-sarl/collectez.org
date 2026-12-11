@@ -4,6 +4,7 @@ import {getCampaign,money} from "@/lib/campaigns";
 import {Button} from "@/components/ui/button";
 import {CampaignProgress} from "@/components/campaign-progress";
 import {CampaignShare} from "@/components/campaign-share";
+import {CampaignGallery} from "@/components/campaign-gallery";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
@@ -18,7 +19,7 @@ export default async function CampaignPage({params}:{params:Promise<{slug:string
  <div className="mt-5 flex flex-wrap items-center gap-3 text-sm"><span className="rounded-full bg-secondary px-3 py-1 font-medium">{c.category}</span><time className="text-muted-foreground" dateTime={c.published_at}>Publiée le {new Intl.DateTimeFormat("fr-CD",{dateStyle:"long",timeZone:"Africa/Kinshasa"}).format(new Date(c.published_at))}</time></div>
  <h1 className="mt-3 max-w-4xl text-3xl font-bold tracking-[-.04em] md:text-5xl">{c.title}</h1>
  <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
- <div className="min-w-0">{c.cover_url?<img src={c.cover_url} alt="Illustration de la cagnotte" decoding="async" referrerPolicy="no-referrer" className="aspect-video w-full rounded-3xl object-cover"/>:<div className="grid aspect-video place-items-center rounded-3xl bg-secondary text-muted-foreground">Cagnotte solidaire</div>}
+ <div className="min-w-0"><CampaignGallery items={c.gallery||[]} legacyCover={c.cover_url}/>
  <div className="mt-6 rounded-2xl bg-secondary p-5"><p className="text-xs text-muted-foreground">Organisateur</p><p className="mt-1 font-semibold">{c.organization||"Particulier"}</p></div>
  <nav className="mt-8 border-b border-border pb-3 text-sm" aria-label="Contenu de la cagnotte"><a className="font-semibold underline" href="#description">Description</a></nav>
  <section id="description" className="mt-7 scroll-mt-8"><h2 className="text-2xl font-bold">À propos de cette cagnotte</h2><p className="mt-4 whitespace-pre-wrap break-words leading-relaxed">{c.description}</p></section></div>

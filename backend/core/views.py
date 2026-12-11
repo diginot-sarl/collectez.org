@@ -6,22 +6,26 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from .models import Campaign, CampaignType, Payment
+from .media_views import describe_media
 
 class PublicCampaignSerializer(serializers.ModelSerializer):
     collected = serializers.DecimalField(max_digits=14, decimal_places=2, read_only=True)
     contributor_count = serializers.IntegerField(read_only=True)
+    gallery = serializers.SerializerMethodField()
+    def get_gallery(self, obj):
+        return [describe_media(media) for media in obj.media.all()]
     category = serializers.CharField(source="campaign_type.name")
     organization = serializers.CharField(source="organization.name", allow_null=True)
     class Meta:
         model = Campaign
-        fields = ("slug", "title", "description", "goal", "collected", "contributor_count", "currency", "cover_url", "category", "organization", "published_at")
+        fields = ("slug", "title", "description", "goal", "collected", "contributor_count", "currency", "cover_url", "category", "organization", "published_at", "gallery")
 
 def public_campaigns():
     return Campaign.objects.filter(status=Campaign.Status.PUBLISHED).select_related("campaign_type", "organization").annotate(
         collected=Coalesce(Sum("contributors__payments__amount", filter=Q(contributors__payments__status=Payment.Status.CONFIRMED,
             contributors__payments__currency=F("currency"))), Value(Decimal("0")), output_field=DecimalField(max_digits=14, decimal_places=2)),
         contributor_count=Count("contributors", distinct=True, filter=Q(contributors__payments__status=Payment.Status.CONFIRMED, contributors__payments__currency=F("currency")))
-    ).order_by("-published_at", "-pk")
+    ).prefetch_related("media").order_by("-published_at", "-pk")
 
 
 class CampaignList(generics.ListAPIView):

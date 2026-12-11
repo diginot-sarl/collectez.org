@@ -149,6 +149,14 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Workflow CI prévu : SQLite, PostgreSQL, contrôle des migrations, build et typecheck ; documentation de démarrage local.
 - Installation et exécution locale bloquées par absence de résolution réseau dans le runtime. Ne pas cocher la validation tant que les résultats CI ne sont pas disponibles. Lockfiles à produire.
 
+## Tranche L02/L05 — Galerie et WebP
+- CI du catalogue d095496 : réussie (run 48853084141).
+- Pipeline Pillow : décodage des formats autorisés, limites, orientation EXIF, suppression métadonnées, transparence, WebP et variantes 320/640/1280/1600 sans agrandissement. Objectifs de poids indicatifs.
+- CampaignMedia et API de gestion avec autorisation serveur, 12 photos max, ajout/suppression limité au brouillon dans cette tranche ; fichiers privés servis par endpoint contrôlé ; la première photo sert de couverture. Visionneuse accessible et srcset natif, sans double recompression.
+- L05.04/L05.08/L05.09 restent ouverts : CI nouvelle à vérifier, interface de téléversement, réorganisation/remplacement, avatars/logos/actualités, S3, nettoyage des médias orphelins et mesure visuelle à finaliser.
+- Le stockage est local par défaut ; ne pas exposer MEDIA_ROOT directement, y compris en production.
+- Aucun paiement activé.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -163,5 +171,5 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Choix Django recommandé et amorcé ; validation utilisateur définitive attendue.
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
-- Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Nouveau catalogue en attente de CI. Aucun déploiement ni paiement réel validé.
+- Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP : nouvelle CI à vérifier. Aucun déploiement ni paiement réel validé.
 - Prochaine action : vérifier CI du catalogue, verrouiller les dépendances L01.04, poursuivre L02 (médias et galerie, identité graphique).

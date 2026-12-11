@@ -1,5 +1,7 @@
 import "server-only";
-export type Campaign = {slug:string;title:string;description:string;goal:string;collected:string;contributor_count:number;currency:"CDF"|"USD";cover_url:string;category:string;organization:string|null;published_at:string};
+export type MediaVariant = {width:number;height:number;size:number;url:string};
+export type CampaignMedia = {id:string;caption:string;position:number;variants:MediaVariant[]};
+export type Campaign = {slug:string;title:string;description:string;goal:string;collected:string;contributor_count:number;currency:"CDF"|"USD";cover_url:string;category:string;organization:string|null;published_at:string;gallery:CampaignMedia[]};
 export type Category = {slug:string;name:string};
 export type CampaignPage = {count:number;next:string|null;previous:string|null;results:Campaign[]};
 export type CatalogQuery = {q?:string;category?:string;sort?:string;page?:string};

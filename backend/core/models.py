@@ -124,3 +124,14 @@ class Notification(models.Model):
     text = models.CharField(max_length=255)
     read_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+class CampaignMedia(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name="media")
+    caption = models.CharField(max_length=200, blank=True)
+    position = models.PositiveSmallIntegerField(default=0)
+    variants = models.JSONField(default=list, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        ordering = ["position", "created_at", "id"]
+        constraints = [models.UniqueConstraint(fields=["campaign", "position"], name="unique_campaign_media_position")]
