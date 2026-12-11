@@ -6,13 +6,14 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
 from django.http import FileResponse, JsonResponse
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_GET, require_http_methods
 from rest_framework import serializers
 from .account_views import auth_required, parse, rate_limit
 from .image_processing import optimize_image
-from .models import Organization, OrganizationMembership, Campaign
+from .models import Organization, OrganizationMembership, OrganizationInvitation, Campaign
 from .personal_views import cleanup, page_result
 
 Role = OrganizationMembership.Role
@@ -169,6 +170,7 @@ def member_detail(request,pk,member_id):
         if not may_manage(actor,target):
             return forbidden()
         if request.method=="DELETE":
+            OrganizationInvitation.objects.filter(organization_id=pk,invited_by_id=target.user_id,accepted_at__isnull=True,revoked_at__isnull=True).update(revoked_at=timezone.now())
             target.delete()
             return JsonResponse({"removed":True})
         data,error=parse(request,RoleInput)
@@ -176,8 +178,10 @@ def member_detail(request,pk,member_id):
             return error
         if actor.role==Role.ADMIN and data["role"]==Role.ADMIN:
             return forbidden()
-        target.role=data["role"]
-        target.save(update_fields=["role"])
+        if target.role != data["role"]:
+            OrganizationInvitation.objects.filter(organization_id=pk,invited_by_id=target.user_id,accepted_at__isnull=True,revoked_at__isnull=True).update(revoked_at=timezone.now())
+            target.role=data["role"]
+            target.save(update_fields=["role"])
         return JsonResponse({"role":target.role})
 
 @never_cache

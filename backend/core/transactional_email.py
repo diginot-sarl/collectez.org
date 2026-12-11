@@ -67,3 +67,20 @@ def send_reset(user):
     return send_action(user, "Réinitialisez votre mot de passe — Collectez.org",
         "Vous pouvez choisir un nouveau mot de passe dans l’heure qui suit cette demande.",
         "Réinitialiser mon mot de passe", "reset-password", default_token_generator)
+
+def send_organization_invitation(invitation, token):
+    try:
+        base=settings.PUBLIC_SITE_URL
+        parts=urlsplit(base)
+        if parts.scheme not in {"https","http"} or not parts.netloc or parts.username or parts.password or parts.query or parts.fragment or parts.path:
+            raise ValueError("Invalid public site origin")
+        link=f"{base}/accept-invitation#"+urlencode({"token":token})
+        text=f"Vous êtes invité à rejoindre {invitation.organization.name} sur Collectez.org en tant que {invitation.get_role_display()}. Ce lien est valable sept jours. Connectez-vous avec l'adresse invitée et vérifiez votre email avant d'accepter."
+        body=f"Bonjour,\n\n{text}\n\n{link}\n\nSi cette invitation ne vous concerne pas, ignorez ce message."
+        html=format_html('<div style="font-family:Arial,sans-serif;max-width:540px;margin:auto;padding:24px;color:#131513"><h2>collectez.org</h2><h3>Invitation à rejoindre une organisation</h3><p>{}</p><p><a href="{}" style="display:inline-block;background:#C5E979;color:#14351E;padding:14px 24px;border-radius:12px;text-decoration:none;font-weight:bold">Accepter l’invitation</a></p><p>Si cette invitation ne vous concerne pas, ignorez ce message.</p></div>',text,link)
+        message=EmailMultiAlternatives("Invitation à rejoindre une organisation — Collectez.org",body,settings.DEFAULT_FROM_EMAIL,[invitation.email])
+        message.attach_alternative(str(html),"text/html")
+        return message.send(fail_silently=False)==1
+    except Exception:
+        logger.warning("Organization invitation delivery failed")
+        return False

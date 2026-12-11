@@ -55,8 +55,8 @@ Critère : inscription puis connexion, rechargement sans perte de session, modif
 - [x] L04.01 Modèles Organization, OrganizationMembership et OrganizationInvitation présents.
 - [x] L04.02 Création d'organisation et adhésion propriétaire atomiques, profil et édition organisation.
 - [x] L04.03 Liste de mes organisations, changement de contexte personnel/organisation.
-- [ ] L04.04 Invitations email à usage unique et durée limitée, acceptation par utilisateur authentifié dont email vérifié correspond.
-- [ ] L04.05 Gestion des membres, modification des rôles, révocation, protection du dernier propriétaire (première API/UI présentes ; invitations et transfert de propriété à finaliser selon périmètre).
+- [x] L04.04 Invitations email à usage unique et durée limitée, acceptation par utilisateur authentifié dont email vérifié correspond.
+- [x] L04.05 Gestion des membres, rôles, révocation et protection du propriétaire ; transfert non implémenté.
 - [ ] L04.06 Contrôles objet par objet et matrice de permissions côté serveur ; propriétaire/admin/gestionnaire/lecteur proposés.
 Critère : deux membres de rôles différents ne peuvent accéder qu'aux données et actions autorisées ; un membre révoqué perd l'accès.
 
@@ -191,6 +191,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Profil public avec cagnottes publiées uniquement ; pas de données privées. 9 nouveaux tests écrits, CI à vérifier.
 - Invitations Resend, acceptation, transfert éventuel de propriété, gestion des cagnottes et statistiques de collecte restent ouverts. L'URL /@handle/slug reste à étudier sans casser les liens existants.
 
+## Tranche L04-B — Invitations
+- CI L04-A réussie (48860343252), 53 tests backend, build et intégration.
+- Invitations Resend SMTP : jeton aléatoire haché, durée 7 jours, confirmation POST par compte vérifié correspondant, révocation et renouvellement, contrôle des rôles et de l'émetteur actif.
+- Interface paginée et route /accept-invitation. États en attente, acceptée, expirée, révoquée ; erreur SMTP distincte du statut d'invitation. Renvoi après 60 secondes. Les changements de rôle et retraits invalident les invitations de l'émetteur. Aucun changement de rôle implicite.
+- 10 tests backend ajoutés ; CI à vérifier. Transfert de propriété, audit, SMTP réel, rate limiting distribué et tests navigateur ouverts.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -206,10 +212,13 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 | 6901a9e | Inscription, connexion, sessions, profil | CI réussie (48858127559) |
 | 8f1a4a9 | Resend SMTP, vérification email et récupération | CI en cours (48858786730) |
 
+| b0825c2 | Avatar et historiques privés | CI réussie (48859486944) |
+| 756f61b | Organisations, rôles, profils publics, logos | CI réussie (48860343252) |
+
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.
 - Choix Django recommandé et amorcé ; validation utilisateur définitive attendue.
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI L04-A, puis invitations Resend L04-B et gestion des cagnottes L05. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI L04-B puis gestion des cagnottes L05. Verrouillage des dépendances et identité graphique restent ouverts.
