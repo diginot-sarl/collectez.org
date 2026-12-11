@@ -39,3 +39,27 @@ class CampaignTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["collected"], "10.00")
         self.assertNotIn("reception_phone", response.json())
+
+    def test_health(self):
+        response = self.client.get("/api/v1/health/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"status": "ok"})
+
+    def test_draft_is_not_public(self):
+        self.assertEqual(self.client.get("/api/v1/campaigns/une-cause/").status_code, 404)
+        self.assertEqual(self.client.get("/api/v1/campaigns/").json()["count"], 0)
+
+    def test_wrong_currency_is_not_counted(self):
+        self.campaign.reception_phone = "+243810000000"
+        self.campaign.save()
+        publish_campaign(self.campaign.pk, self.owner)
+        contributor = Contributor.objects.create(campaign=self.campaign)
+        Payment.objects.create(contributor=contributor, amount=100, currency="CDF", status="confirmed")
+        response = self.client.get("/api/v1/campaigns/une-cause/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["collected"], "0.00")
+
+    def test_closed_campaign_is_not_public(self):
+        self.campaign.status = Campaign.Status.CLOSED
+        self.campaign.save()
+        self.assertEqual(self.client.get("/api/v1/campaigns/une-cause/").status_code, 404)

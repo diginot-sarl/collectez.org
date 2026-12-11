@@ -22,5 +22,5 @@ Conversion WebP et compression côté Django/Pillow pour toutes les images raste
 Ne pas exposer les numéros de réception, emails ni identifiants de paiement dans l'API publique. Analytics ne reçoit aucun email, téléphone ou contenu de message. Ne pas inclure les jetons d'invitation ou de paiement dans les URL mesurées. Vérifier les obligations applicables avant mise en production.
 
 ## Développement
-Sous backend/, créer un environnement virtuel, installer requirements.txt, définir DJANGO_DEBUG=1 uniquement en local, exécuter python manage.py makemigrations core, python manage.py migrate, python manage.py test, python manage.py runserver. La migration initiale doit être générée et versionnée avant le déploiement.
+Sous backend/, créer un environnement virtuel, installer requirements.txt, définir DJANGO_DEBUG=1 uniquement en local, exécuter python manage.py makemigrations --check --dry-run, python manage.py migrate, python manage.py test, python manage.py runserver. Migration initiale versionnée, à vérifier en CI. Voir docs/local-development.md.
 Sous frontend/, copier .env.example vers .env.local, npm install, npm run dev. Exécuter npm run build et npm run typecheck avant publication. Les dépendances doivent être verrouillées après installation.

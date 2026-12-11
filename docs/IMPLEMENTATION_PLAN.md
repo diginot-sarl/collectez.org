@@ -141,6 +141,13 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Étudier l'intégration financière en parallèle du socle, sans déclencher de paiement réel avant validation de la destination.
 - Lire docs/media-and-epaylink.md pour les critères techniques spécifiques.
 
+## Tranche L01-A — socle exécutable (en attente de vérification)
+- Migration initiale versionnée, rédigée à partir des modèles présents ; doit passer makemigrations --check et migrate sur SQLite et PostgreSQL.
+- Configuration hôtes, origines CSRF et proxy de confiance préparée. Rewrite API publique Next.js ; auth/CSRF E2E encore à valider au lot 03.
+- Tests de non-régression supplémentaires : santé, invisibilité des brouillons/clôtures, cohérence des devises.
+- Workflow CI prévu : SQLite, PostgreSQL, contrôle des migrations, build et typecheck ; documentation de démarrage local.
+- Installation et exécution locale bloquées par absence de résolution réseau dans le runtime. Ne pas cocher la validation tant que les résultats CI ne sont pas disponibles. Lockfiles à produire.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |

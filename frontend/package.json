@@ -18,7 +18,8 @@
     "tailwind-merge": "^3.3.0",
     "@iconify/react": "^6.0.0",
     "@iconify-json/mage": "^1.2.0",
-    "firebase": "^12.0.0"
+    "firebase": "^12.0.0",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
@@ -27,5 +28,9 @@
     "@types/react-dom": "^19.0.0",
     "tailwindcss": "^4.1.0",
     "@tailwindcss/postcss": "^4.1.0"
+  },
+  "engines": {
+    "node": ">=22 <25",
+    "npm": ">=10"
   }
 }

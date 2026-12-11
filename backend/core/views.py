@@ -1,5 +1,5 @@
 from decimal import Decimal
-from django.db.models import Sum, Q, Value, DecimalField
+from django.db.models import Sum, Q, Value, DecimalField, F
 from django.db.models.functions import Coalesce
 from rest_framework import generics, serializers
 from rest_framework.decorators import api_view, permission_classes
@@ -18,12 +18,9 @@ class PublicCampaignSerializer(serializers.ModelSerializer):
 def public_campaigns():
     return Campaign.objects.filter(status=Campaign.Status.PUBLISHED).select_related("campaign_type", "organization").annotate(
         collected=Coalesce(Sum("contributors__payments__amount", filter=Q(contributors__payments__status=Payment.Status.CONFIRMED,
-            contributors__payments__currency=models_currency())), Value(Decimal("0")), output_field=DecimalField(max_digits=14, decimal_places=2))
+            contributors__payments__currency=F("currency"))), Value(Decimal("0")), output_field=DecimalField(max_digits=14, decimal_places=2))
     ).order_by("-published_at", "-pk")
 
-def models_currency():
-    from django.db.models import F
-    return F("currency")
 
 class CampaignList(generics.ListAPIView):
     permission_classes = [AllowAny]
