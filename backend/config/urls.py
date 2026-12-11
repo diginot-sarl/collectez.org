@@ -1,7 +1,13 @@
 from django.contrib import admin
 from django.urls import path
-from core import views, media_views
+from core import views, media_views, account_views
 urlpatterns = [
+    path("api/v1/auth/session/", account_views.session),
+    path("api/v1/auth/signup/", account_views.signup),
+    path("api/v1/auth/login/", account_views.signin),
+    path("api/v1/auth/logout/", account_views.signout),
+    path("api/v1/auth/profile/", account_views.profile),
+    path("api/v1/auth/password/", account_views.password_change),
     path("api/v1/manage/campaigns/<int:pk>/media/", media_views.GalleryManage.as_view()),
     path("api/v1/manage/campaigns/<int:pk>/media/<uuid:media_id>/", media_views.GalleryItem.as_view()),
     path("api/v1/media/<uuid:media_id>/<int:width>/", media_views.MediaFile.as_view()),

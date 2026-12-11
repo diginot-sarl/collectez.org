@@ -42,8 +42,8 @@ Critère : installation reproductible depuis clone vierge ; CI verte, API health
 - [x] L02.10 Première implémentation catalogue : recherche, catégories actives, tri par date/participants, pagination, états vides ; détail enrichi (date, organisateur, progression, restant, nombre de participants, partage). Validation CI de cette tranche attendue ; galerie, profil public, actualités et CTA réel restent ouverts.
 Critère : pages publiques fonctionnelles sur mobile et desktop, données réelles ou états vides honnêtes, cohérence avec la référence graphique.
 
-## L03 — Authentification et espace utilisateur — v0.3.0 — À faire (L01)
-- [ ] L03.01 Inscription email/mot de passe, validation et unicité, connexion/déconnexion, persistance de session.
+## L03 — Authentification et espace utilisateur — v0.3.0 — En cours (L01)
+- [x] L03.01 Inscription email/mot de passe, validation et unicité, connexion/déconnexion, persistance de session.
 - [ ] L03.02 Vérification email et récupération/réinitialisation de mot de passe, jetons expirants, limitations anti-abus.
 - [ ] L03.03 Pages login, signup, mot de passe oublié et réinitialisation.
 - [ ] L03.04 Mon compte, édition profil et numéro, changement de mot de passe.
@@ -164,6 +164,13 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - La photo définitive du hero, le logo final, la typographie, les illustrations et la validation visuelle restent ouverts. Dégradé temporaire, aucune photo de la référence copiée. Pas de lien vers un parcours de création non implémenté ; CTA de création à connecter avec L03/L05.
 - Page Contact et composants shadcn/ui complémentaires restent à faire. Paiements non activés.
 
+## Tranche L03-A — sessions et profil
+- Run 48857014576 (9537e54) : CI réussie, correctif WebP/PostgreSQL et interface publique validés techniquement.
+- Inscription normalisée, validation mot de passe Django, login/logout, session cookie HttpOnly/SameSite Lax, CSRF y compris requêtes anonymes, profil et changement de mot de passe ; pages /login, /signup, /my-account. Validation de la nouvelle CI attendue.
+- 8 tests backend ajoutés et smoke-test réel via proxy Next.js (cookie et CSRF).
+- Vérification email, réinitialisation, email transactionnel, historique utilisateur et contrôles anti-abus distribués restent ouverts. Ne pas autoriser de paiement réel ou considérer la publication prête pour la production avant contrôles bénéficiaire/email et validation financière.
+- Limites anti-abus locales par adresse de connexion : cache partagé et limitation au reverse proxy nécessaires en production.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -180,5 +187,5 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Choix Django recommandé et amorcé ; validation utilisateur définitive attendue.
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
-- Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP : SQLite et frontend réussis, échec PostgreSQL identifié, correctif publié à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : vérifier CI du correctif streaming et interface publique, verrouiller les dépendances L01.04, poursuivre L03 et L02 (identité graphique).
+- Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI à vérifier. Aucun déploiement ni paiement réel validé.
+- Prochaine action : valider CI authentification, vérification email et récupération du mot de passe, puis organisations L04. Verrouillage des dépendances et identité graphique restent ouverts.

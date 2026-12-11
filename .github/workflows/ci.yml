@@ -109,6 +109,9 @@ jobs:
             if curl -fsS http://127.0.0.1:3000/api/v1/health | python -c 'import json,sys; assert json.load(sys.stdin)["status"] == "ok"'; then
               curl -fsS http://127.0.0.1:3000/campaigns >/dev/null
               curl -fsS http://127.0.0.1:3000/ >/dev/null
+              curl -fsS http://127.0.0.1:3000/login >/dev/null
+              curl -fsS http://127.0.0.1:3000/signup >/dev/null
+              python ../backend/scripts/smoke_auth.py
               exit 0
             fi
             sleep 1
