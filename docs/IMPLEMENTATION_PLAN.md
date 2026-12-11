@@ -96,7 +96,7 @@ Critère : aucune donnée privée exposée, messages et partage fonctionnels, ag
 
 ## L08 — Notifications et administration — v0.8.0 — À faire (L04–L07)
 - [ ] L08.01 Notifications internes et statut lu/non lu.
-- [ ] L08.02 Emails transactionnels : invitations, sécurité du compte, publication, confirmations selon règles de disponibilité.
+- [ ] L08.02 Emails transactionnels via Resend SMTP : invitations, sécurité du compte, publication, confirmations selon règles de disponibilité.
 - [ ] L08.03 Espace administration distinct : comptes, organisations, catégories, campagnes, paiements et messages.
 - [ ] L08.04 Recherche, filtres, pagination, modération/signalements, suspension et justification, accès restreint aux données sensibles.
 - [ ] L08.05 Journal d'actions sensibles et audit des transactions ; export financier autorisé et traçable.
@@ -166,7 +166,7 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 ## Tranche L03-A — sessions et profil
 - Run 48857014576 (9537e54) : CI réussie, correctif WebP/PostgreSQL et interface publique validés techniquement.
-- Inscription normalisée, validation mot de passe Django, login/logout, session cookie HttpOnly/SameSite Lax, CSRF y compris requêtes anonymes, profil et changement de mot de passe ; pages /login, /signup, /my-account. Validation de la nouvelle CI attendue.
+- Inscription normalisée, validation mot de passe Django, login/logout, session cookie HttpOnly/SameSite Lax, CSRF y compris requêtes anonymes, profil et changement de mot de passe ; pages /login, /signup, /my-account. CI réussie (run 48858127559, commit 6901a9e).
 - 8 tests backend ajoutés et smoke-test réel via proxy Next.js (cookie et CSRF).
 - Vérification email, réinitialisation, email transactionnel, historique utilisateur et contrôles anti-abus distribués restent ouverts. Ne pas autoriser de paiement réel ou considérer la publication prête pour la production avant contrôles bénéficiaire/email et validation financière.
 - Limites anti-abus locales par adresse de connexion : cache partagé et limitation au reverse proxy nécessaires en production.
@@ -189,10 +189,14 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 | d095496 | Catalogue, filtres, pagination et détail | CI réussie (48853084141) |
 | 9a50e44 | Pipeline WebP, API galerie, stockage local et visionneuse | Frontend réussi ; échec PostgreSQL sur test streaming (voir run 48856293722, commit c541e77) |
 
+| 9537e54 | Navigation publique et correctif WebP/PostgreSQL | CI réussie (48857014576) |
+| 6901a9e | Inscription, connexion, sessions, profil | CI réussie (48858127559) |
+| 8f1a4a9 | Resend SMTP, vérification email et récupération | CI en cours (48858786730) |
+
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.
 - Choix Django recommandé et amorcé ; validation utilisateur définitive attendue.
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
-- Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI à vérifier. Aucun déploiement ni paiement réel validé.
+- Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
 - Prochaine action : valider CI L03-A et L03-B, compléter profil/historique, puis organisations L04. Verrouillage des dépendances et identité graphique restent ouverts.

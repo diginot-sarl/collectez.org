@@ -22,3 +22,5 @@ Les dons sont accessibles sans compte. La publication d'une cagnotte nécessite 
 Initialisation du dépôt. Ne pas utiliser pour des transactions réelles avant validation de l'intégration de paiement, des contrôles de sécurité et des tests.
 
 [Démarrage local et vérifications](docs/local-development.md)
+
+Emails transactionnels : Resend SMTP. [Configuration et sécurité des comptes](docs/authentication.md).

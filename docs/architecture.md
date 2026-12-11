@@ -24,3 +24,6 @@ Ne pas exposer les numéros de réception, emails ni identifiants de paiement da
 ## Développement
 Sous backend/, créer un environnement virtuel, installer requirements.txt, définir DJANGO_DEBUG=1 uniquement en local, exécuter python manage.py makemigrations --check --dry-run, python manage.py migrate, python manage.py test, python manage.py runserver. Migration initiale versionnée, à vérifier en CI. Voir docs/local-development.md.
 Sous frontend/, copier .env.example vers .env.local, npm install, npm run dev. Exécuter npm run build et npm run typecheck avant publication. Les dépendances doivent être verrouillées après installation.
+
+## Emails transactionnels
+Resend retenu par l'utilisateur, via SMTP Django (smtp.resend.com, port 465 SSL, utilisateur resend). Clé RESEND_API_KEY exclusivement serveur, domaine expéditeur vérifié, PUBLIC_SITE_URL de confiance. Développement console et tests mémoire. Voir docs/authentication.md. Désactiver le suivi des liens et la collecte Analytics sur les parcours sensibles ; Analytics reste désactivé par défaut jusqu'à validation L09.

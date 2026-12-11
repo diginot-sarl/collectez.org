@@ -5,6 +5,8 @@ import {getApp,getApps,initializeApp} from "firebase/app";
 export function Analytics() {
  useEffect(() => {
   if(process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== "true" || !process.env.NEXT_PUBLIC_FIREBASE_API_KEY) return;
+  // Email action links may contain sensitive fragments. Do not initialize here.
+  if (/^\/(verify-email|reset-password|forgot-password|login|signup|my-account|payment)(\/|$)/.test(window.location.pathname) || window.location.hash.includes("token=")) return;
   // Explicit deployment enablement only after privacy configuration has been reviewed.
   // Disable automatic page views; never forward query strings or account/payment routes.
   let cancelled=false;
