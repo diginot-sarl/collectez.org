@@ -1,0 +1,10 @@
+**/.env
+**/.env.local
+**/.env.production
+**/node_modules/
+**/.next/
+**/__pycache__/
+**/.venv/
+*.sqlite3
+**/media/
+!**/.env.example

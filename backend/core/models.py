@@ -1,0 +1,126 @@
+import uuid
+from django.conf import settings
+from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.core.validators import MinValueValidator, RegexValidator
+from django.db import models
+from django.db.models import Q
+
+phone_validator = RegexValidator(r"^\+243[0-9]{9}$", "Indiquez un numéro congolais au format +243 suivi de 9 chiffres.")
+
+class UserManager(BaseUserManager):
+    def create_user(self, email, password=None, **extra):
+        if not email:
+            raise ValueError("Email requis")
+        user = self.model(email=self.normalize_email(email).lower(), **extra)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, email, password=None, **extra):
+        extra.setdefault("is_staff", True)
+        extra.setdefault("is_superuser", True)
+        if not extra["is_staff"] or not extra["is_superuser"]:
+            raise ValueError("Un superutilisateur doit avoir les droits administrateur.")
+        return self.create_user(email, password, **extra)
+
+class User(AbstractUser):
+    username = None
+    email = models.EmailField(unique=True)
+    phone = models.CharField(max_length=13, validators=[phone_validator], blank=True)
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = []
+    objects = UserManager()
+
+class Organization(models.Model):
+    name = models.CharField(max_length=160)
+    description = models.TextField(blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class OrganizationMembership(models.Model):
+    class Role(models.TextChoices):
+        OWNER = "owner", "Propriétaire"
+        ADMIN = "admin", "Administrateur"
+        EDITOR = "editor", "Gestionnaire"
+        VIEWER = "viewer", "Lecteur"
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="memberships")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="memberships")
+    role = models.CharField(max_length=12, choices=Role.choices)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["organization", "user"], name="unique_org_member")]
+
+class OrganizationInvitation(models.Model):
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE)
+    email = models.EmailField()
+    role = models.CharField(max_length=12, choices=OrganizationMembership.Role.choices)
+    token_hash = models.CharField(max_length=64, unique=True)
+    expires_at = models.DateTimeField()
+    accepted_at = models.DateTimeField(null=True, blank=True)
+
+class CampaignType(models.Model):
+    name = models.CharField(max_length=100)
+    slug = models.SlugField(unique=True)
+    active = models.BooleanField(default=True)
+
+class Campaign(models.Model):
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Brouillon"
+        PUBLISHED = "published", "Publiée"
+        CLOSED = "closed", "Clôturée"
+    class Currency(models.TextChoices):
+        CDF = "CDF", "Franc congolais"
+        USD = "USD", "Dollar américain"
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="campaigns")
+    organization = models.ForeignKey(Organization, on_delete=models.PROTECT, null=True, blank=True)
+    campaign_type = models.ForeignKey(CampaignType, on_delete=models.PROTECT)
+    title = models.CharField(max_length=160)
+    slug = models.SlugField(unique=True, max_length=180)
+    description = models.TextField()
+    goal = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(1)])
+    currency = models.CharField(max_length=3, choices=Currency.choices)
+    reception_phone = models.CharField(max_length=13, validators=[phone_validator], blank=True)
+    cover_url = models.URLField(blank=True)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.DRAFT)
+    published_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(goal__gt=0), name="positive_campaign_goal"),
+            models.CheckConstraint(condition=~Q(status="published") | (Q(reception_phone__regex=r"^\+243[0-9]{9}$") & Q(published_at__isnull=False)), name="published_campaign_requires_phone"),
+        ]
+
+class Contributor(models.Model):
+    campaign = models.ForeignKey(Campaign, on_delete=models.PROTECT, related_name="contributors")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    display_name = models.CharField(max_length=120, blank=True)
+    anonymous = models.BooleanField(default=True)
+
+class Payment(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "En attente"
+        CONFIRMED = "confirmed", "Confirmé"
+        FAILED = "failed", "Échoué"
+        REFUNDED = "refunded", "Remboursé"
+    reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    contributor = models.ForeignKey(Contributor, on_delete=models.PROTECT, related_name="payments")
+    amount = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(1)])
+    currency = models.CharField(max_length=3, choices=Campaign.Currency.choices)
+    provider_reference = models.CharField(max_length=160, null=True, blank=True, unique=True)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="positive_payment_amount")]
+
+class Message(models.Model):
+    campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name="messages")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    text = models.TextField(max_length=2000)
+    approved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class Notification(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")
+    text = models.CharField(max_length=255)
+    read_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
