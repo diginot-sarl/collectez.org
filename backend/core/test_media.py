@@ -91,3 +91,8 @@ class MediaTests(TestCase):
         publish_campaign(self.campaign.pk,self.owner)
         self.client.force_login(self.owner)
         self.assertEqual(self.client.post(self.url,{"image":upload((50,50))}).status_code,409)
+
+    def test_extremely_narrow_portrait_has_unique_widths(self):
+        result = optimize_image(upload((1,1600)))
+        self.assertEqual(len({v["width"] for v in result}),len(result))
+        self.assertEqual(result[-1]["height"],1600)

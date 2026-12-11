@@ -165,6 +165,8 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 | 156d1e3 | Modèles Django, publication, API publique, tests écrits | Non exécuté |
 | 935a3c9 | Next.js, pages publiques, design system, préparation Analytics | Build et tests non exécutés |
 | b8f8a9d | Migration initiale, tests supplémentaires, configuration API et CI | CI réussie (run 48852498498, commit cb1c4c9) |
+| d095496 | Catalogue, filtres, pagination et détail | CI réussie (48853084141) |
+| 9a50e44 | Pipeline WebP, API galerie, stockage local et visionneuse | CI en cours (48856179172) |
 
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.

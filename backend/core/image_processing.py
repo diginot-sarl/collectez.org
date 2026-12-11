@@ -44,6 +44,8 @@ def optimize_image(upload):
                     break
             variants.append({"width": variant.width, "height": variant.height,
                 "size": len(data), "data": data})
-        return variants
+        # The public endpoint and srcset identify variants by actual width.
+        # For extremely narrow portraits, keep only the tallest rendition at a repeated width.
+        return list({variant['width']: variant for variant in variants}.values())
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError, SyntaxError) as exc:
         raise ValidationError("Image illisible ou invalide.") from exc

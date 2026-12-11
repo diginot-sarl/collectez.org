@@ -6,3 +6,5 @@
 - Frontend srcset natif sur variantes générées, chargement différé des miniatures, grande photo prioritaire. Pas de double compression Next Image. Ancien cover_url conservé en secours pour données historiques ; ne pas accepter de nouvelles URL arbitraires dans les formulaires.
 - Production : stockage S3 privé, CDN avec règles de révocation, limite multipart au reverse proxy (proposée 12 Mio), quotas/rate limit, nettoyage des orphelins et sauvegardes à implémenter/valider. Le cache public est limité à 60 s ; définir une invalidation si retrait immédiat requis.
 - Interface de gestion, avatars, logos, actualités, réorganisation et optimisation des illustrations statiques restent à développer.
+
+Les variantes de même largeur réelle (portraits très étroits) sont dédupliquées en gardant la plus haute. Les URLs et descripteurs srcset restent uniques.
