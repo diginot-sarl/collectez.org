@@ -1,0 +1,22 @@
+@import "tailwindcss";
+:root {
+ --background: #fdfdfb; --foreground: #131513; --primary: #c5e979;
+ --primary-foreground: #14351e; --secondary: #f6f7f4; --secondary-foreground: #131513;
+ --muted: #f5f6f3; --muted-foreground: #60645e; --border: #e4e7e0;
+ --card: #ffffff; --card-foreground: #131513; --ring: #51732a; --radius: 1rem;
+}
+@theme inline {
+ --color-background: var(--background); --color-foreground: var(--foreground);
+ --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+ --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
+ --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+ --color-border: var(--border); --color-card: var(--card); --color-card-foreground: var(--card-foreground);
+ --color-ring: var(--ring); --radius-md: calc(var(--radius) - 4px); --radius-lg: var(--radius);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: Arial, Helvetica, sans-serif; }
+a { text-underline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.shell { width: min(100% - 2rem, 1280px); margin-inline: auto; }
+.section { margin-block: clamp(3rem, 7vw, 6rem); }
+.hero { background: linear-gradient(135deg, #294637, #738a80 55%, #a6b5ac); }

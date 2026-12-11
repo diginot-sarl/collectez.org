@@ -1,0 +1,15 @@
+import Link from "next/link";
+import {money,type Campaign} from "@/lib/campaigns";
+export function CampaignCard({campaign:c}:{campaign:Campaign}){
+ const progress=Math.min(100,Math.max(0,Number(c.collected)/Number(c.goal)*100));
+ return <article className="min-w-0">
+ <Link href={`/campaigns/${c.slug}`} className="group block">
+ <div className="aspect-[16/11] overflow-hidden rounded-2xl bg-secondary">
+ {c.cover_url?<img src={c.cover_url} alt="" className="h-full w-full object-cover transition-transform group-hover:scale-105"/>:<div className="grid h-full place-items-center text-sm text-muted-foreground">Cagnotte solidaire</div>}
+ </div>
+ <p className="mt-3 text-xs text-muted-foreground">{c.organization||c.category}</p>
+ <h3 className="mt-1 text-lg font-semibold leading-tight">{c.title}</h3>
+ <div role="progressbar" aria-label="Progression" aria-valuenow={Math.round(progress)} className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#173b2c]"><div className="h-full rounded-full bg-primary" style={{width:`${progress}%`}}/></div>
+ <div className="mt-2 flex justify-between gap-2 text-sm"><strong>{money(c.collected,c.currency)}</strong><span className="text-muted-foreground">{Math.round(progress)} %</span></div>
+ </Link></article>
+}
