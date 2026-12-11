@@ -33,7 +33,7 @@ Sous PowerShell : `Copy-Item .env.example .env.local`. Visiter http://localhost:
 ## Vérification
 
 - GET http://127.0.0.1:8000/api/v1/health/
-- GET http://localhost:3000/api/v1/health/
+- GET http://localhost:3000/api/v1/health
 - GET http://localhost:3000/campaigns
 - `npm run build` puis `npm run typecheck`.
 - GitHub Actions vérifie migrations, SQLite, PostgreSQL, build et typecheck. Le premier lock npm doit être récupéré et versionné avant de déclarer le socle reproductible. Les dépendances Python restent à verrouiller.

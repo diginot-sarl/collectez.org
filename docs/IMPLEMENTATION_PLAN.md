@@ -155,6 +155,7 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 | 48aed08 | Initialisation dépôt | Commit publié |
 | 156d1e3 | Modèles Django, publication, API publique, tests écrits | Non exécuté |
 | 935a3c9 | Next.js, pages publiques, design system, préparation Analytics | Build et tests non exécutés |
+| b8f8a9d | Migration initiale, tests supplémentaires, configuration API et CI | En attente de résultats CI |
 
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.
