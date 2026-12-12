@@ -6,3 +6,5 @@ Restent à effectuer avant ouverture publique : test Firefox/WebKit et vrais té
 
 ## Dépendances
 Le job dependency-review exporte package-lock.json, l'arbre npm, les versions Python réellement résolues et les rapports pip-audit/npm audit de production. Les audits sont consultatifs (un code non nul peut aussi être une erreur réseau) ; la validation RC nécessite la revue des rapports, la résolution des vulnérabilités pertinentes et l'intégration de fichiers de verrouillage approuvés. Les artefacts ne constituent pas encore un verrouillage commité. Ne pas copier les versions d'un environnement de développement non contrôlé. Le build Docker reste non reproductible au bit près.
+
+Correctif CI : runner Chromium Ubuntu 24.04 explicite, après échec d'installation Playwright sur Ubuntu 26.04 (48954119117). Aucun scénario navigateur exécuté lors de cet échec. Les dépendances Python Linux/Python 3.12 observées lors de l'installation CI sont désormais contraintes par backend/constraints-linux.txt dans Docker et CI. Ce fichier n'est pas un verrouillage par hash ; audit et validation restent nécessaires. Le lock npm reste à intégrer.

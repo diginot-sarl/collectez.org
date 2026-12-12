@@ -309,6 +309,8 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Job Chromium Playwright avec fixtures strictement locales ; quatre parcours couvrant catalogue mobile, confidentialité, checkout désactivé, publication, confirmation numérique, contrôle d'accès, drawer et suspension/restauration. Trois tests Django readiness et sécurité ajoutés.
 - En-têtes de défense, limites requêtes, suppression des dernières accroches des formulaires d'authentification. Documentation docs/browser-acceptance.md. CI à vérifier ; job dependency-review ajouté pour inventaires résolus et audits de dépendances. Rapports à examiner, fichiers de verrouillage à intégrer et mesures de charge réelles restent ouverts.
 
+- Correctif du runner Playwright (Ubuntu 24.04, installation échouée sur 26.04) et contraintes Python Linux issues des versions installées en CI. Validation attendue, lock npm non intégré.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
