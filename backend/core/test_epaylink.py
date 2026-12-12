@@ -29,9 +29,9 @@ class EpaylinkClientTests(SimpleTestCase):
         for env in ({},{"EPAYLINK_ENV":"prod","EPAYLINK_UAT_ENABLED":"1","EPAYLINK_KEY_ID":"x","EPAYLINK_SECRET_KEY":"y"},{"EPAYLINK_UAT_ENABLED":"1"}):
             with self.assertRaises(EpaylinkError):
                 EpaylinkConfig.from_env(env)
-        config=EpaylinkConfig.from_env({"EPAYLINK_UAT_ENABLED":"1","EPAYLINK_KEY_ID":"x","EPAYLINK_SECRET_KEY":"y"})
-        self.assertNotIn("x",repr(config))
-        self.assertNotIn("y",repr(config))
+        config=EpaylinkConfig.from_env({"EPAYLINK_UAT_ENABLED":"1","EPAYLINK_KEY_ID":"credential-id-123","EPAYLINK_SECRET_KEY":"credential-secret-456"})
+        self.assertNotIn("credential-id-123",repr(config))
+        self.assertNotIn("credential-secret-456",repr(config))
 
     def test_create_intent_signed_once(self):
         client=EpaylinkClient(self.config())

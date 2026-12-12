@@ -105,7 +105,7 @@ class EpaylinkClient:
                 return data
         except HTTPError as exc:
             # Do not propagate provider bodies, signed URLs or request headers.
-            if exc.code>=500 or exc.code in (408,409,429) or 300<=exc.code<400:
+            if exc.code>=500 or exc.code in (400,408,409,429) or 300<=exc.code<400:
                 raise EpaylinkUnavailable("Provider outcome uncertain; reconcile") from None
             raise EpaylinkRejected(exc.code) from None
         except (URLError,TimeoutError,OSError,ValueError):
