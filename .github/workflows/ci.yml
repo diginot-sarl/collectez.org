@@ -156,3 +156,53 @@ jobs:
       - name: Remove isolated containers
         if: always()
         run: docker compose down -v --remove-orphans
+
+  browser-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      API_BASE_URL: http://127.0.0.1:8000/api/v1
+      COLLECTEZ_E2E: "1"
+      EPAYLINK_UAT_ENABLED: "0"
+      NEXT_PUBLIC_ANALYTICS_ENABLED: "false"
+      SITE_INDEXING_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Prepare local test data and browser
+        run: |
+          python -m pip install -r backend/requirements.txt playwright==1.58.0
+          python -m playwright install --with-deps chromium
+          cd backend
+          python manage.py migrate --noinput
+          python manage.py shell < scripts/seed_e2e.py
+          python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/e2e-django.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/health/ready/; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Build and exercise browser
+        working-directory: frontend
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+          npm run build
+          npm run start -- --hostname 127.0.0.1 > /tmp/e2e-next.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:3000/api/v1/health >/dev/null; then
+              python ../backend/scripts/browser_e2e.py
+              exit $?
+            fi
+            sleep 1
+          done
+          exit 1
+      - name: Local test logs on failure
+        if: failure()
+        run: tail -n 80 /tmp/e2e-django.log /tmp/e2e-next.log || true

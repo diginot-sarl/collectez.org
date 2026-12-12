@@ -20,7 +20,7 @@ export function AuthForm({mode}:{mode:"signup"|"login"}){
   try{await accountAction(mode,data);router.replace("/my-account");router.refresh()}catch(e){setError(e instanceof Error?e.message:"Erreur de connexion.")}finally{setBusy(false)}
  }
  return <main className="shell section"><div className="mx-auto grid max-w-5xl overflow-hidden rounded-[28px] border border-border bg-card lg:grid-cols-2">
- <aside className="hidden flex-col justify-end gap-4 bg-[#173B2C] p-12 text-white lg:flex"><p className="text-sm text-[#C5E979]">La solidarité nous rassemble.</p><h2 className="text-5xl font-bold tracking-tight">Chaque geste compte.</h2><p className="text-white/80">Votre espace pour porter les causes qui vous tiennent à cœur.</p></aside>
+ <aside className="hidden flex-col justify-end gap-4 bg-[#173B2C] p-12 text-white lg:flex"><h2 className="text-5xl font-bold tracking-tight">Chaque geste compte.</h2></aside>
  <div className="p-7 md:p-12"><h1 className="text-3xl font-bold tracking-tight">{signup?"Créer un compte":"Connexion"}</h1>
  <form onSubmit={submit} className="mt-7 grid gap-4">
  {signup&&<div className="grid gap-4 sm:grid-cols-2"><label className="grid gap-2 text-sm font-medium">Prénom<Input name="first_name" required maxLength={150} autoComplete="given-name"/></label><label className="grid gap-2 text-sm font-medium">Nom<Input name="last_name" required maxLength={150} autoComplete="family-name"/></label></div>}

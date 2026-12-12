@@ -304,6 +304,11 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Dockerfiles Django/Gunicorn et Next.js, Compose PostgreSQL, Redis partagé, migration et seed, gateway privé derrière HTTPS Dokploy, worker opt-in. Configuration Contabo tenant, Resend, ePayLink UAT ; aucun secret ni déploiement réel.
 - Documentation sauvegarde/restauration et contrôle de readiness DB/cache. Job CI Compose ajouté (configuration, build, démarrage, health/session/accueil/catalogue/robots et check Django). Exécution à vérifier ; lockfiles et recette prestataire ouverts.
 
+## Tranche 24 — L10-B : recette navigateur et sécurité
+- CI Compose précédente : job compose-smoke réussi (48953610310) ; contrôle intégration encore en cours lors de la vérification.
+- Job Chromium Playwright avec fixtures strictement locales ; quatre parcours couvrant catalogue mobile, confidentialité, checkout désactivé, publication, confirmation numérique, contrôle d'accès, drawer et suspension/restauration. Trois tests Django readiness et sécurité ajoutés.
+- En-têtes de défense, limites requêtes, suppression des dernières accroches des formulaires d'authentification. Documentation docs/browser-acceptance.md. CI à vérifier ; verrouillage dépendances, audit et mesure de charge réelle restent ouverts.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |

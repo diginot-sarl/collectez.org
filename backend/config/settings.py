@@ -68,6 +68,11 @@ REST_FRAMEWORK = {"DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsA
 # Private storage: do not expose MEDIA_ROOT via a public static route.
 MEDIA_ROOT = Path(os.getenv("DJANGO_MEDIA_ROOT") or str(BASE_DIR / "media"))
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 1000
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "no-referrer"
+X_FRAME_OPTIONS = "DENY"
 STORAGES = media_storage_config(os.environ, DEBUG)
 
 # Email: console only in local development unless explicitly opting into Resend.
