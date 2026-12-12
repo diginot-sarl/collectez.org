@@ -231,6 +231,11 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - API bootstrap/POST checkout et GET statut local, session et CSRF, URL UAT uniquement si campagne encore ouverte ; aucune confirmation financière. 12 tests écrits, CI à vérifier.
 - Webhook, rapprochement, états terminaux, SDK et recette réelle restent ouverts. Le numéro de réception n'est pas envoyé et ne valide pas le bénéficiaire. Documentation docs/payment-intents.md.
 
+## Tranche 14 — L06-C : Checkout Modale et webhook UAT
+- CI tranche 13 réussie (48922850155), 104 tests backend.
+- Webhook POST /api/v1/webhooks/epaylink/ : clé, HMAC du corps brut, fenêtre temporelle, taille, références, montant/devise, verrou DB, IDs transaction/paiement uniques, empreinte d'événement. Succès UAT uniquement, aucun Payment réel. Les observations non-success ne libèrent pas l'intent.
+- 9 nouveaux tests écrits ; CI à vérifier. Contrat basé sur spécification interne tirée des PDF v1.1. Headers, types d'identifiants et comportements à confirmer avec UAT réel.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -255,6 +260,8 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 | 6eafbbe | Édition, audit et statistiques | CI réussie (48921198812) |
 
 | 2e14d42 à fc081bc | Contabo et client ePayLink UAT | CI réussie (48921988172) |
+
+| 6907773 | Payment Intents et idempotence UAT | CI réussie (48922850155) |
 
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.

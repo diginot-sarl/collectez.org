@@ -159,6 +159,7 @@ class PaymentIntent(models.Model):
         READY = "ready", "Checkout disponible"
         UNCERTAIN = "uncertain", "Rapprochement requis"
         REJECTED = "rejected", "Création refusée"
+        SUCCEEDED = "succeeded", "Paiement de test confirmé"
     reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     idempotency_key = models.UUIDField(unique=True, editable=False)
     scope = models.CharField(max_length=80, editable=False)
@@ -171,6 +172,9 @@ class PaymentIntent(models.Model):
     state = models.CharField(max_length=12, choices=State.choices, default=State.CREATING)
     provider_intent_id = models.CharField(max_length=160, unique=True, null=True, blank=True, editable=False)
     checkout_url = models.TextField(blank=True, editable=False)
+    provider_transaction_id = models.CharField(max_length=160, unique=True, null=True, blank=True, editable=False)
+    provider_payment_id = models.CharField(max_length=160, unique=True, null=True, blank=True, editable=False)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     class Meta:
@@ -179,3 +183,9 @@ class PaymentIntent(models.Model):
             models.CheckConstraint(condition=Q(environment="uat"), name="intent_uat_only"),
             models.UniqueConstraint(fields=["scope","campaign"], condition=Q(state__in=["creating","ready","uncertain"]), name="one_open_intent_per_scope_campaign"),
         ]
+
+class PaymentWebhookEvent(models.Model):
+    intent = models.ForeignKey(PaymentIntent, on_delete=models.PROTECT, related_name="webhook_events")
+    body_digest = models.CharField(max_length=64, unique=True, editable=False)
+    provider_status = models.CharField(max_length=40)
+    received_at = models.DateTimeField(auto_now_add=True)

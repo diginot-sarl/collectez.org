@@ -1,6 +1,7 @@
 """Reserve a UAT intent before network I/O. Unknown outcomes are never automatically retried."""
 import hashlib
 import os
+from django.utils import timezone
 from django.db import IntegrityError, transaction
 from django.core.exceptions import ValidationError
 from .models import Campaign, PaymentIntent, phone_validator
@@ -65,9 +66,9 @@ def create_remote(intent,config):
     except EpaylinkRejected as exc:
         # Documented authentication rejection only; other responses are uncertain.
         state=PaymentIntent.State.REJECTED if exc.status in (401,403) else PaymentIntent.State.UNCERTAIN
-        PaymentIntent.objects.filter(pk=intent.pk,state=PaymentIntent.State.CREATING).update(state=state)
+        PaymentIntent.objects.filter(pk=intent.pk,state=PaymentIntent.State.CREATING).update(state=state,updated_at=timezone.now())
     except EpaylinkError:
-        PaymentIntent.objects.filter(pk=intent.pk,state=PaymentIntent.State.CREATING).update(state=PaymentIntent.State.UNCERTAIN)
+        PaymentIntent.objects.filter(pk=intent.pk,state=PaymentIntent.State.CREATING).update(state=PaymentIntent.State.UNCERTAIN,updated_at=timezone.now())
     else:
         try:
             with transaction.atomic():
@@ -78,6 +79,6 @@ def create_remote(intent,config):
                     row.state=PaymentIntent.State.READY
                     row.save(update_fields=["provider_intent_id","checkout_url","state","updated_at"])
         except IntegrityError:
-            PaymentIntent.objects.filter(pk=intent.pk,state=PaymentIntent.State.CREATING).update(state=PaymentIntent.State.UNCERTAIN)
+            PaymentIntent.objects.filter(pk=intent.pk,state=PaymentIntent.State.CREATING).update(state=PaymentIntent.State.UNCERTAIN,updated_at=timezone.now())
     intent.refresh_from_db()
     return intent

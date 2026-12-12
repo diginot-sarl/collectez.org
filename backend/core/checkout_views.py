@@ -9,7 +9,7 @@ from django.views.decorators.http import require_http_methods,require_GET
 from rest_framework import serializers
 from .account_views import parse,rate_limit
 from .models import Campaign,PaymentIntent
-from .payment_intents import checkout_config,donor_scope,reserve,create_remote,IntentConflict,CheckoutDisabled
+from .payment_intents import checkout_config,donor_scope,reserve,create_remote,IntentConflict,CheckoutDisabled,OPEN
 
 class ContributionInput(serializers.Serializer):
     amount=serializers.DecimalField(max_digits=14,decimal_places=2,min_value=Decimal("1.00"))
@@ -43,7 +43,10 @@ def checkout(request,slug):
     if request.method=="GET":
         if not request.user.is_authenticated and not donor_scope(request):
             request.session.create()
-        return JsonResponse({"environment":"uat","currency":campaign.currency,"minimum_amount":"1.00"})
+        scope=donor_scope(request)
+        active=PaymentIntent.objects.filter(campaign=campaign,scope=scope or "",state__in=OPEN).first()
+        return JsonResponse({"environment":"uat","currency":campaign.currency,"minimum_amount":"1.00",
+            "active_intent":describe(active) if active else None})
     scope=donor_scope(request)
     if not scope:
         return JsonResponse({"detail":"Initialisez d'abord votre session de contribution."},status=409)
