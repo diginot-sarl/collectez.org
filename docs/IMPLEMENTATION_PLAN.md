@@ -276,7 +276,7 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Correction du variant Button sm manquant (CI tranche 18 frontend en échec).
 - Registre cagnottes, suspension/rétablissement d'une cagnotte publiée avec motif et audit ; statut suspended exclu des API publiques et du checkout. Lancement verrouillé avec la campagne ; URL déjà émise non révocable localement, rapprochement toujours possible.
 - Catégories administrables (ajout, nom, activation ; slug stable, pas de suppression). Registre Payment distinct du sandbox, recherche exacte code 10 chiffres, filtres statut/devise, détail privé et export CSV borné à 5000 lignes, superuser uniquement, audit et neutralisation des formules. Rapprochement UAT depuis registre avec permission dédiée native ; aucun remboursement réel ni modification manuelle des montants.
-- Tests/CI à vérifier ; gestion des litiges, notifications, KYC, recette externe et sécurité finale restent ouverts.
+- 5 tests supplémentaires écrits, interfaces Next.js et documentation docs/backoffice-finance.md ; CI à vérifier. Gestion des litiges, notifications, KYC, recette externe et sécurité finale restent ouverts.
 
 ## Journal des livraisons
 
@@ -318,4 +318,4 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI tranche 18 puis backoffice cagnottes et transactions ; recette ePayLink UAT externe requise ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI tranches 18/19 puis modération, notifications et audit ; recette ePayLink UAT externe requise ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.
