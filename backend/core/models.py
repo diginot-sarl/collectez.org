@@ -113,6 +113,8 @@ class Payment(models.Model):
     amount = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(1)])
     currency = models.CharField(max_length=3, choices=Campaign.Currency.choices)
     provider_reference = models.CharField(max_length=160, null=True, blank=True, unique=True)
+    public_name = models.CharField(max_length=120, blank=True, default="")
+    hide_amount = models.BooleanField(default=True)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
     confirmed_at = models.DateTimeField(null=True, blank=True)
@@ -120,6 +122,7 @@ class Payment(models.Model):
         constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="positive_payment_amount")]
 
 class Message(models.Model):
+    payment = models.OneToOneField(Payment, on_delete=models.PROTECT, null=True, blank=True, related_name="support_message")
     campaign = models.ForeignKey(Campaign, on_delete=models.CASCADE, related_name="messages")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
     text = models.TextField(max_length=2000)

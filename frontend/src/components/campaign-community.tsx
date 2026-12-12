@@ -1,0 +1,22 @@
+"use client";
+import {useEffect,useState} from "react";
+import {Button} from "@/components/ui/button";
+type Page<T>={results:T[];page:number;pages:number;count:number};
+type Contribution={name:string;amount:string|null;currency:string;date:string};
+type Message={name:string;text:string;date:string};
+function Pagination({page,pages,setPage}:{page:number;pages:number;setPage:(n:number)=>void}){return pages>1?<nav className="mt-4 flex items-center justify-between gap-2" aria-label="Pagination"><Button variant="outline" disabled={page<=1} onClick={()=>setPage(page-1)}>Précédent</Button><span className="text-xs">{page}/{pages}</span><Button variant="outline" disabled={page>=pages} onClick={()=>setPage(page+1)}>Suivant</Button></nav>:null}
+function useRows<T>(slug:string,kind:string,page:number,sort="recent"){
+ const [data,setData]=useState<Page<T>|null>(null),[error,setError]=useState(false);
+ useEffect(()=>{const ctrl=new AbortController();setData(null);setError(false);fetch("/api/v1/campaigns/"+encodeURIComponent(slug)+"/"+kind+"?"+new URLSearchParams({page:String(page),sort}),{cache:"no-store",signal:ctrl.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(v=>{if(!ctrl.signal.aborted)setData(v)}).catch(()=>{if(!ctrl.signal.aborted)setError(true)});return()=>ctrl.abort()},[slug,kind,page,sort]);
+ return {data,error};
+}
+function date(value:string){return new Intl.DateTimeFormat("fr-CD",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(value+"T00:00:00Z"))}
+export function CampaignCommunity({slug}:{slug:string}){
+ const [sort,setSort]=useState("recent"),[page,setPage]=useState(1),[messagePage,setMessagePage]=useState(1);
+ const contributions=useRows<Contribution>(slug,"contributions",page,sort);
+ const messages=useRows<Message>(slug,"messages",messagePage);
+ return <div className="mt-10 space-y-8"><section id="contributions" className="scroll-mt-8 rounded-3xl border border-border p-5 md:p-6"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Contributions{contributions.data?" ("+contributions.data.count+")":""}</h2><select aria-label="Trier les contributions" value={sort} onChange={e=>{setSort(e.target.value);setPage(1)}} className="max-w-full rounded-xl border border-border bg-card px-3 py-2 text-sm"><option value="recent">Plus récentes</option><option value="oldest">Plus anciennes</option><option value="amount">Montants publics décroissants</option></select></div>
+ {contributions.error?<p role="alert" className="mt-4 text-sm">Contributions indisponibles.</p>:!contributions.data?<p role="status" className="mt-4 text-sm">Chargement…</p>:!contributions.data.count?<p className="mt-4 text-sm text-muted-foreground">Aucune contribution confirmée pour le moment.</p>:<ul className="mt-4 divide-y divide-border">{contributions.data.results.map((c,i)=><li key={i} className="flex items-center justify-between gap-3 py-3"><div className="flex min-w-0 items-center gap-3"><div aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary font-semibold">{c.name==="Anonyme"?"?":c.name.slice(0,1).toUpperCase()}</div><div className="min-w-0"><p className="break-words font-medium">{c.name}</p><p className="text-xs text-muted-foreground">{date(c.date)}</p></div></div><p className="shrink-0 text-sm font-semibold">{c.amount===null?"Montant masqué":new Intl.NumberFormat("fr-CD",{style:"currency",currency:c.currency}).format(Number(c.amount))}</p></li>)}</ul>}
+ {contributions.data&&<Pagination page={contributions.data.page} pages={contributions.data.pages} setPage={setPage}/>}</section>
+ <section id="messages" className="scroll-mt-8 rounded-3xl border border-border p-5 md:p-6"><h2 className="text-xl font-bold">Messages de soutien</h2>{messages.error?<p role="alert" className="mt-4 text-sm">Messages indisponibles.</p>:!messages.data?<p role="status" className="mt-4 text-sm">Chargement…</p>:!messages.data.count?<p className="mt-4 text-sm text-muted-foreground">Aucun message publié.</p>:<ul className="mt-4 divide-y divide-border">{messages.data.results.map((m,i)=><li key={i} className="py-4"><div className="flex flex-wrap justify-between gap-2"><p className="font-medium break-words">{m.name}</p><p className="text-xs text-muted-foreground">{date(m.date)}</p></div><p className="mt-2 whitespace-pre-wrap break-words text-sm">{m.text}</p></li>)}</ul>}{messages.data&&<Pagination page={messages.data.page} pages={messages.data.pages} setPage={setMessagePage}/>}</section></div>
+}

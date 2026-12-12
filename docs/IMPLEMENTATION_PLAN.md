@@ -248,6 +248,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 - Cahier de recette financière UAT : docs/epaylink-uat-acceptance.md (14 scénarios non exécutés en réel).
 
+## Tranche 16 — L07-A : contributions et messages
+- Registre public confirmé, pagination et tri, confidentialité par paiement (anonyme et montant masqué par défaut). UAT exclu des contributions réelles.
+- Détail privé imprimable, préférences post-paiement par compte propriétaire, message unique par contribution confirmée avec modération et audit. Aucun champ ajouté au formulaire de paiement. Messages historiques non liés non publics.
+- 11 tests écrits ; CI à vérifier. Accès post-paiement invité, email de confirmation, signalement et recette réelle restent ouverts.
+- Documentation docs/contributions.md.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -283,4 +289,4 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI tranche 15, poursuivre contributions/messages L07 ; recette ePayLink UAT externe requise ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI tranches 15/16, poursuivre actualités et finalisation des cagnottes L07 ; recette ePayLink UAT externe requise ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.
