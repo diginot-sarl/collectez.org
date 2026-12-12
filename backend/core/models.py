@@ -2,9 +2,9 @@ import uuid
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.validators import MinValueValidator, RegexValidator
-from django.db import models
+from django.db import models, IntegrityError, transaction
 from django.db.models import Q
-from .contribution_codes import generate_contribution_code
+from .contribution_codes import generate_numeric_contribution_code
 
 phone_validator = RegexValidator(r"^\+243[0-9]{9}$", "Indiquez un numéro congolais au format +243 suivi de 9 chiffres.")
 
@@ -103,8 +103,26 @@ class Contributor(models.Model):
     display_name = models.CharField(max_length=120, blank=True)
     anonymous = models.BooleanField(default=True)
 
+class PaymentQuerySet(models.QuerySet):
+    def create(self, **kwargs):
+        # Explicit codes are never silently replaced. Retry generated-code
+        # collisions only, with a savepoint for each attempted insert.
+        if "contribution_code" in kwargs:
+            return super().create(**kwargs)
+        self._for_write = True
+        for _ in range(8):
+            code = generate_numeric_contribution_code()
+            try:
+                with transaction.atomic(using=self.db):
+                    return super().create(contribution_code=code, **kwargs)
+            except IntegrityError:
+                if not self.filter(contribution_code=code).exists():
+                    raise
+        raise IntegrityError("Could not allocate a unique contribution code")
+
 class Payment(models.Model):
-    contribution_code = models.CharField(max_length=18, unique=True, editable=False, default=generate_contribution_code)
+    contribution_code = models.CharField(max_length=10, unique=True, editable=False, default=generate_numeric_contribution_code)
+    objects = PaymentQuerySet.as_manager()
     class Status(models.TextChoices):
         PENDING = "pending", "En attente"
         CONFIRMED = "confirmed", "Confirmé"
@@ -121,7 +139,7 @@ class Payment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     confirmed_at = models.DateTimeField(null=True, blank=True)
     class Meta:
-        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="positive_payment_amount")]
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="positive_payment_amount"), models.CheckConstraint(condition=Q(contribution_code__regex=r"^[1-9][0-9]{9}$"), name="payment_code_ten_digits")]
 
 class Message(models.Model):
     payment = models.OneToOneField(Payment, on_delete=models.PROTECT, null=True, blank=True, related_name="support_message")

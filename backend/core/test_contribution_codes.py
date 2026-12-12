@@ -1,10 +1,10 @@
-import re
+from unittest.mock import patch
 from django.contrib.admin.sites import site
 from django.db import IntegrityError, transaction
 from django.test import Client, TestCase, RequestFactory
 from django.utils import timezone
 from .models import User, CampaignType, Campaign, Contributor, Payment
-from .contribution_codes import generate_contribution_code
+from .contribution_codes import generate_numeric_contribution_code
 
 class ContributionCodeTests(TestCase):
     def setUp(self):
@@ -16,12 +16,10 @@ class ContributionCodeTests(TestCase):
         self.url="/api/v1/account/contributions/"+str(self.payment.reference)+"/"
 
     def test_format_and_distinct_codes(self):
-        codes=[generate_contribution_code() for _ in range(100)]
-        self.assertEqual(len(set(codes)),100)
+        codes=[generate_numeric_contribution_code() for _ in range(100)]
         for code in codes+[self.payment.contribution_code]:
-            self.assertRegex(code,r"^CLT-(?:[0-9A-HJKMNP-TV-Z]{4}-){2}[0-9A-HJKMNP-TV-Z]{4}$")
-            self.assertEqual(len(code),18)
-            self.assertFalse(set(code[4:]) & set("ILOU"))
+            self.assertRegex(code,r"^[1-9][0-9]{9}$")
+            self.assertEqual(len(code),10)
 
     def test_database_uniqueness(self):
         with self.assertRaises(IntegrityError),transaction.atomic():
@@ -37,7 +35,8 @@ class ContributionCodeTests(TestCase):
     def test_bulk_creation(self):
         payments=Payment.objects.bulk_create([Payment(contributor=self.contributor,amount=1,currency="USD") for _ in range(3)])
         self.assertEqual(len({p.contribution_code for p in payments}),3)
-        self.assertTrue(all(p.contribution_code.startswith("CLT-") for p in payments))
+        for p in payments:
+            self.assertRegex(p.contribution_code,r"^[1-9][0-9]{9}$")
 
     def test_private_api_and_no_public_disclosure(self):
         c=Client()
@@ -54,7 +53,20 @@ class ContributionCodeTests(TestCase):
         request=RequestFactory().get("/admin/core/payment/")
         request.user=staff
         model_admin=site._registry[Payment]
-        qs,_=model_admin.get_search_results(request,Payment.objects.all(),self.payment.contribution_code.lower())
+        qs,_=model_admin.get_search_results(request,Payment.objects.all(),self.payment.contribution_code)
         self.assertEqual(list(qs.values_list("pk",flat=True)),[self.payment.pk])
         self.assertFalse(model_admin.has_change_permission(request,self.payment))
         self.assertFalse(model_admin.has_delete_permission(request,self.payment))
+
+    def test_generated_collision_retried(self):
+        replacement="1234567890" if self.payment.contribution_code!="1234567890" else "9876543210"
+        with patch("core.models.generate_numeric_contribution_code",side_effect=[self.payment.contribution_code,replacement]):
+            row=Payment.objects.create(contributor=self.contributor,amount=10,currency="USD")
+        self.assertEqual(row.contribution_code,replacement)
+        self.assertEqual(Payment.objects.count(),2)
+
+    def test_database_rejects_non_numeric_or_wrong_length(self):
+        for code in ("CLT-123456","123456789","0123456789","123456789A"):
+            with self.subTest(code=code),self.assertRaises(IntegrityError),transaction.atomic():
+                Payment.objects.create(contributor=self.contributor,amount=10,currency="USD",contribution_code=code)
+
