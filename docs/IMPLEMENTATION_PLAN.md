@@ -305,9 +305,9 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Documentation sauvegarde/restauration et contrôle de readiness DB/cache. Job CI Compose ajouté (configuration, build, démarrage, health/session/accueil/catalogue/robots et check Django). Exécution à vérifier ; lockfiles et recette prestataire ouverts.
 
 ## Tranche 24 — L10-B : recette navigateur et sécurité
-- CI Compose précédente : job compose-smoke réussi (48953610310) ; contrôle intégration encore en cours lors de la vérification.
+- CI Compose précédente : CI complète réussie (48953610310), y compris Compose et intégration.
 - Job Chromium Playwright avec fixtures strictement locales ; quatre parcours couvrant catalogue mobile, confidentialité, checkout désactivé, publication, confirmation numérique, contrôle d'accès, drawer et suspension/restauration. Trois tests Django readiness et sécurité ajoutés.
-- En-têtes de défense, limites requêtes, suppression des dernières accroches des formulaires d'authentification. Documentation docs/browser-acceptance.md. CI à vérifier ; verrouillage dépendances, audit et mesure de charge réelle restent ouverts.
+- En-têtes de défense, limites requêtes, suppression des dernières accroches des formulaires d'authentification. Documentation docs/browser-acceptance.md. CI à vérifier ; job dependency-review ajouté pour inventaires résolus et audits de dépendances. Rapports à examiner, fichiers de verrouillage à intégrer et mesures de charge réelles restent ouverts.
 
 ## Journal des livraisons
 
