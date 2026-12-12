@@ -1,8 +1,8 @@
 # Checklist de décision — v1.0.0-rc.1
 ## État constaté
 - CI Docker de la tranche 23 : réussie (48953610310).
-- CI navigateur 48954295271 : trois parcours réussis, un échec sur locator catégorie. Correctif d'accessibilité publié dans la tranche 25 ; retest requis.
-- Audit Python : 42 vulnérabilités signalées dans un paquet par pip-audit. L'identité du paquet et les correctifs doivent être examinés dans le rapport ; pas de dérogation automatique.
+- CI 48954694850 : tous les jobs réussis, y compris les quatre parcours Chromium ; les audits étaient alors consultatifs. Nouvelle validation requise après mises à jour.
+- Audit 48954694850 : Pillow 12.3.0, 42 signalements (correctif indiqué 13.0.0) ; npm, 4 signalements élevés dans la chaîne Firebase/Firestore/gRPC (correctif indiqué Firebase 13.5.0). Mises à jour appliquées selon ces rapports ; audit désormais bloquant, retest requis.
 - Lock npm : artefact CI disponible, pas encore commité. Contraintes Python Linux présentes, pas de hashes.
 ## Avant tag RC
 - [ ] CI sur le commit candidat : backend SQLite/PostgreSQL, build/typecheck, intégration, Compose, Chromium.

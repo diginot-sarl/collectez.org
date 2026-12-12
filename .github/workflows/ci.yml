@@ -229,7 +229,7 @@ jobs:
           if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
           cp package-lock.json ../dependency-review/package-lock.json
           npm ls --all --json > ../dependency-review/npm-tree.json
-      - name: Audit resolved packages (review required)
+      - name: Audit resolved packages (blocking)
         run: |
           python -m pip install pip-audit
           set +e
@@ -241,7 +241,8 @@ jobs:
           cd ..
           printf 'pip-audit=%s\nnpm-audit=%s\n' "$py_status" "$npm_status" > dependency-review/audit-exit-codes.txt
           if [ "$py_status" != 0 ] || [ "$npm_status" != 0 ]; then
-            echo "::warning::Dependency findings or audit service error; review artifacts before release."
+            echo "::error::Dependency findings or audit service error; review artifacts before release."
+            exit 1
           fi
       - name: Summarize audit findings and export public lock snapshot
         if: always()

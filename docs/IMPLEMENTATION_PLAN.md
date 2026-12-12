@@ -316,6 +316,10 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Audit Python 42 vulnérabilités dans un paquet ; diagnostics détaillés ajoutés à CI pour revue. Export contrôlé du lock npm public pour récupération et intégration. Tag RC non créé tant que les blocages persistent.
 - Cahier de recette, guides utilisateur/administrateur et checklist de décision : docs/recette-fonctionnelle.md, docs/guide-utilisation.md et docs/release-checklist.md. Résultats manuels non exécutés.
 
+## Stabilisation RC — dépendances
+- CI 48954694850 complète réussie, 4/4 scénarios Chromium. Audits alors consultatifs.
+- Rapports de cette CI : Pillow 12.3.0, 42 signalements avec version correctrice 13.0.0 ; npm, 4 signalements élevés avec Firebase 13.5.0 proposé. Mise à jour Pillow 13.0.0 et Firebase 13.5.0 ; audits bloquants dès cette livraison. Retest requis, lock npm à récupérer après résolution corrigée.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
