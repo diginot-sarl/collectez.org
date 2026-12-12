@@ -1,7 +1,8 @@
 from django.contrib import admin
 from django.urls import path
-from core import views, media_views, account_views, email_views, personal_views, organization_views, invitation_views, campaign_manage, campaign_reporting, checkout_views, payment_webhook, contribution_views, campaign_updates, backoffice_views, backoffice_finance, support_views, seo_views
+from core import views, media_views, account_views, email_views, personal_views, organization_views, invitation_views, campaign_manage, campaign_reporting, checkout_views, payment_webhook, contribution_views, campaign_updates, backoffice_views, backoffice_finance, support_views, seo_views, privacy_views
 urlpatterns = [
+    path("api/v1/account/data-export/", privacy_views.export_data),
     path("api/v1/seo/urls/", seo_views.public_urls),
     path("api/v1/account/support/", support_views.cases),
     path("api/v1/backoffice/support/", support_views.staff_cases),

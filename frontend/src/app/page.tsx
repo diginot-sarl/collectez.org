@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {TrackedAction} from "@/components/tracked-action";
 import {Button} from "@/components/ui/button";
 import {CampaignCard} from "@/components/campaign-card";
 import {getCatalog} from "@/lib/campaigns";
@@ -13,7 +14,7 @@ export default async function Home(){
  <section className="hero relative flex min-h-[440px] flex-col justify-between gap-12 overflow-hidden rounded-[28px] p-6 text-white sm:p-10 md:min-h-[550px] lg:p-14">
   <div aria-hidden="true" className="pointer-events-none absolute inset-0 hero-decoration"/><div aria-hidden="true" className="hero-orbit"/>
   <div className="relative z-10 flex items-center gap-2 text-xs font-medium uppercase tracking-[.15em] text-[#d7efa8]"><span className="size-2 rounded-full bg-primary"/> La solidarité en RDC</div>
-  <div className="relative z-10 max-w-4xl"><h1 className="max-w-4xl text-[clamp(2.9rem,7vw,6.3rem)] font-bold leading-[.98] tracking-[-.065em]">Ensemble,<br/>faisons la<br className="hidden sm:block"/> différence.</h1><p className="mt-6 max-w-lg text-base leading-relaxed text-white/85 md:text-lg">Mobilisez votre entourage, partagez une cause et contribuez aux projets qui comptent pour vous.</p><div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"><Button asChild size="lg"><Link href="/my-account/campaigns/new">Créer une cagnotte <MageIcon name="arrow-right" className="size-5"/></Link></Button><Button asChild size="lg" variant="outline" className="border-white/35 bg-transparent text-white hover:bg-white/10"><Link href="/campaigns">Découvrir les cagnottes</Link></Button></div></div>
+  <div className="relative z-10 max-w-4xl"><h1 className="max-w-4xl text-[clamp(2.9rem,7vw,6.3rem)] font-bold leading-[.98] tracking-[-.065em]">Ensemble,<br/>faisons la<br className="hidden sm:block"/> différence.</h1><p className="mt-6 max-w-lg text-base leading-relaxed text-white/85 md:text-lg">Mobilisez votre entourage, partagez une cause et contribuez aux projets qui comptent pour vous.</p><div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"><Button asChild size="lg"><TrackedAction href="/my-account/campaigns/new" event="campaign_create_click">Créer une cagnotte <MageIcon name="arrow-right" className="size-5"/></TrackedAction></Button><Button asChild size="lg" variant="outline" className="border-white/35 bg-transparent text-white hover:bg-white/10"><Link href="/campaigns">Découvrir les cagnottes</Link></Button></div></div>
   <div className="relative z-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/15 pt-5 text-sm text-white/75"><span>Particuliers et organisations</span><span>Collectes en USD et CDF</span></div>
  </section>
  <section id="comment" className="section"><h2 className="text-3xl font-bold tracking-tight md:text-4xl">La solidarité, en toute simplicité.</h2><p className="mt-2 mb-7 text-muted-foreground">Trois étapes pour mobiliser autour d’une bonne cause.</p><HowItWorksSteps/></section>

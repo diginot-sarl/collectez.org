@@ -292,7 +292,9 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 ## Tranche 22 — L09-B : SEO, mesure d'audience et confidentialité
 - Canonicals, Open Graph, sitemap dynamique, robots et noindex des routes privées ; indexation désactivée par défaut.
 - Firebase Analytics facultatif avec choix explicite et deux flags désactivés, événements agrégés sans identifiants métier. Configuration GA4 et vérification réseau obligatoires avant activation.
-- Projets de conditions d'utilisation et confidentialité, liens footer et contact configurable. Validation juridique, exercice effectif des droits et versionnage avant production. Aucun paiement ou analytics réel activé.
+- Projets de conditions d'utilisation et confidentialité, liens footer et contact configurable. Export JSON personnel avec confirmation du mot de passe et isolation, deux tests écrits. Validation juridique, exercice complet des droits et versionnage avant production. Aucun paiement ou analytics réel activé.
+
+- CI tranche 21 réussie (48952174454) ; CI tranche 22 à vérifier.
 
 ## Journal des livraisons
 

@@ -1,0 +1,11 @@
+"use client";
+import {useState,type FormEvent} from "react";
+import {Button} from "@/components/ui/button";
+import {Input} from "@/components/ui/input";
+import {Drawer} from "@/components/ui/drawer";
+import {getSession} from "@/lib/account-client";
+export function PersonalExport(){
+ const [open,setOpen]=useState(false),[password,setPassword]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ async function submit(e:FormEvent){e.preventDefault();if(busy)return;setBusy(true);setError("");try{const s=await getSession();const res=await fetch("/api/v1/account/data-export",{method:"POST",headers:{"Content-Type":"application/json","X-CSRFToken":s.csrf_token},body:JSON.stringify({password}),credentials:"same-origin",cache:"no-store"});if(!res.ok){const b=await res.json().catch(()=>null);throw Error(b?.detail||"Export impossible.")}const url=URL.createObjectURL(await res.blob());const a=document.createElement("a");a.href=url;a.download="collectez-mes-donnees.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setOpen(false)}catch(e){setError(e instanceof Error?e.message:"Export impossible.")}finally{setPassword("");setBusy(false)}}
+ return <section className="mt-6 rounded-2xl border border-border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="font-semibold">Mes données personnelles</h2><p className="mt-1 text-sm text-muted-foreground">Téléchargez un extrait de vos données de compte au format JSON.</p></div><Button variant="outline" onClick={()=>{setOpen(true);setError("");setPassword("")}}>Exporter mes données</Button></div>{open&&<Drawer title="Exporter mes données" busy={busy} close={()=>{setOpen(false);setPassword("")}}><form onSubmit={submit} className="mt-4 grid gap-4"><p className="text-sm">Ce fichier contient des informations privées. Conservez-le en lieu sûr. L’extrait n’inclut pas tous les journaux techniques ni les fichiers médias.</p><label className="grid gap-2 text-sm">Confirmez votre mot de passe<Input autoFocus required type="password" autoComplete="current-password" maxLength={256} value={password} onChange={e=>setPassword(e.target.value)}/></label>{error&&<p role="alert" className="text-sm">{error}</p>}<Button type="submit" disabled={busy}>{busy?"Préparation…":"Télécharger"}</Button></form></Drawer>}</section>
+}

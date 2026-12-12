@@ -1,12 +1,12 @@
 "use client";
 import {useEffect,useState} from "react";
-import {usePathname} from "next/navigation";
+import {usePathname,useSearchParams} from "next/navigation";
 import {Button} from "@/components/ui/button";
 import {analyticsPage,chooseAnalytics,readChoice,enabled,activate} from "@/lib/analytics-client";
 export function Analytics(){
- const pathname=usePathname(),[choice,setChoice]=useState<"yes"|"no"|null>(null),[ready,setReady]=useState(false),[settings,setSettings]=useState(false);
- useEffect(()=>{setChoice(readChoice());setReady(true);const open=()=>setSettings(true);window.addEventListener("collectez:privacy",open);return()=>window.removeEventListener("collectez:privacy",open)},[]);
- useEffect(()=>{if(!ready||!enabled)return;let active=true;void activate(choice==="yes",pathname,()=>active);return()=>{active=false}},[ready,choice,pathname]);
+ const pathname=usePathname(),query=useSearchParams().toString(),[choice,setChoice]=useState<"yes"|"no"|null>(null),[ready,setReady]=useState(false),[settings,setSettings]=useState(false);
+ useEffect(()=>{setChoice(readChoice());setReady(true);const open=()=>setSettings(true);window.addEventListener("collectez:privacy",open);const storage=()=>{const v=readChoice();if(v)chooseAnalytics(v);else chooseAnalytics("no");setChoice(v)};window.addEventListener("storage",storage);return()=>{window.removeEventListener("collectez:privacy",open);window.removeEventListener("storage",storage)}},[]);
+ useEffect(()=>{if(!ready||!enabled)return;let active=true;const update=()=>void activate(choice==="yes",pathname,()=>active);update();window.addEventListener("hashchange",update);return()=>{active=false;window.removeEventListener("hashchange",update)}},[ready,choice,pathname,query]);
  function decide(value:"yes"|"no"){chooseAnalytics(value);setChoice(value);setSettings(false)}
  if(!ready||!enabled||!analyticsPage(pathname))return null;
  if(choice!==null&&!settings)return null;
