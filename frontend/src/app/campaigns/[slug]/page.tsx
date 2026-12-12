@@ -6,6 +6,7 @@ import {CampaignProgress} from "@/components/campaign-progress";
 import {CampaignShare} from "@/components/campaign-share";
 import {CampaignGallery} from "@/components/campaign-gallery";
 import {CampaignCommunity} from "@/components/campaign-community";
+import {CampaignUpdates} from "@/components/campaign-updates";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
@@ -22,8 +23,8 @@ export default async function CampaignPage({params}:{params:Promise<{slug:string
  <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
  <div className="min-w-0"><CampaignGallery items={c.gallery||[]} legacyCover={c.cover_url}/>
  <div className="mt-6 rounded-2xl bg-secondary p-5"><p className="text-xs text-muted-foreground">Organisateur</p><p className="mt-1 font-semibold">{c.organization_handle?<Link href={"/o/"+encodeURIComponent(c.organization_handle)} className="hover:underline">{c.organization}</Link>:c.organization||"Particulier"}</p></div>
- <nav className="mt-8 border-b border-border pb-3 text-sm" aria-label="Contenu de la cagnotte"><a className="font-semibold underline" href="#description">Description</a><a className="ml-4 hover:underline" href="#contributions">Contributions</a><a className="ml-4 hover:underline" href="#messages">Messages</a></nav>
- <section id="description" className="mt-7 scroll-mt-8"><h2 className="text-2xl font-bold">À propos de cette cagnotte</h2><p className="mt-4 whitespace-pre-wrap break-words leading-relaxed">{c.description}</p></section><CampaignCommunity slug={c.slug}/></div>
+ <nav className="mt-8 border-b border-border pb-3 text-sm" aria-label="Contenu de la cagnotte"><a className="font-semibold underline" href="#description">Description</a><a className="ml-4 hover:underline" href="#updates">Actualités</a><a className="ml-4 hover:underline" href="#contributions">Contributions</a><a className="ml-4 hover:underline" href="#messages">Messages</a></nav>
+ <section id="description" className="mt-7 scroll-mt-8"><h2 className="text-2xl font-bold">À propos de cette cagnotte</h2><p className="mt-4 whitespace-pre-wrap break-words leading-relaxed">{c.description}</p></section><CampaignUpdates slug={c.slug}/><CampaignCommunity slug={c.slug}/></div>
  <aside className="h-fit rounded-3xl border border-border bg-card p-6 lg:sticky lg:top-6 lg:p-8">
  <p className="text-sm text-muted-foreground">Montant collecté</p><p className="mt-2 break-words text-4xl font-bold tracking-tight">{money(c.collected,c.currency)}</p><p className="mt-2 text-sm text-muted-foreground">sur {money(c.goal,c.currency)}</p>
  <div className="mt-6"><CampaignProgress collected={c.collected} goal={c.goal}/></div>

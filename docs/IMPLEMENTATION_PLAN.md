@@ -256,6 +256,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 - Amendement utilisateur tranche 16 : code de contribution à exactement 10 chiffres, sans préfixe ni séparateur, unique et permanent, conservé sur les confirmations et dans l'historique privé. Migration des anciennes contributions, recherche exacte dans Django Admin lecture seule. UUID technique conservé ; code non public et non authentifiant. 8 tests dédiés au code ; CI à vérifier. Migration 0013 remplace les anciens codes CLT de développement ; contrainte de format et nouvelle génération en cas de collision via objects.create.
 
+## Tranche 17-A — Actualités des cagnottes
+- CI code numérique 525197f réussie (48926093517), 147 tests recensés.
+- Publication/édition/retrait d'actualités par éditeurs vérifiés d'une cagnotte publiée ; timeline publique paginée, titre, texte, une photo facultative WebP (320/640/1280), lien HTTPS YouTube/Vimeo externe sans iframe. Stockage default_storage local/Contabo, URL versionnée, nettoyage après commit, audit. Retrait conserve l'historique privé et retire la photo.
+- 7 nouveaux tests écrits ; CI à vérifier. Limite proposée 100 actualités par cagnotte, 6000 caractères et une photo par actualité. La recette Contabo réelle reste ouverte.
+- Suite : URL personnalisées, remplacement galerie et suppression sécurisée des brouillons.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |

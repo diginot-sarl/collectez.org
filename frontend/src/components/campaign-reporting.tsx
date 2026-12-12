@@ -7,9 +7,9 @@ type Totals={currency:string;campaign_count:number;contributor_count:number;stat
 type Report={currencies:Totals[]};
 type Event={id:number;action:string;actor:string;changed_fields:string[];created_at:string};
 type Audit={results:Event[];page:number;pages:number;count:number};
-const actions:Record<string,string>={created:"Création",draft_updated:"Brouillon modifié",published:"Publication",closed:"Clôture",editorial_updated:"Contenu modifié",gallery_reordered:"Galerie réordonnée",photo_added:"Photo ajoutée",photo_removed:"Photo supprimée"};
+const actions:Record<string,string>={created:"Création",draft_updated:"Brouillon modifié",published:"Publication",closed:"Clôture",editorial_updated:"Contenu modifié",gallery_reordered:"Galerie réordonnée",photo_added:"Photo ajoutée",photo_removed:"Photo supprimée",update_published:"Actualité publiée",update_edited:"Actualité modifiée",update_hidden:"Actualité retirée"};
 const statuses:Record<string,string>={confirmed:"Confirmés",pending:"En attente",failed:"Échoués",refunded:"Remboursés"};
-const fieldLabels:Record<string,string>={title:"Titre",description:"Description",goal:"Objectif",currency:"Devise",reception_phone:"Numéro de réception",campaign_type_id:"Catégorie",status:"Statut",gallery:"Galerie"};
+const fieldLabels:Record<string,string>={title:"Titre",description:"Description",goal:"Objectif",currency:"Devise",reception_phone:"Numéro de réception",campaign_type_id:"Catégorie",status:"Statut",gallery:"Galerie",updates:"Actualités"};
 export function CampaignStatistics({id,organization=false,revision=0}:{id:number;organization?:boolean;revision?:number}){
  const [report,setReport]=useState<Report|null>(null),[error,setError]=useState("");
  useEffect(()=>{let live=true;setReport(null);setError("");const p=organization?personalRequest<Report>("organizations/"+id+"/statistics"):manageRequest<Report>("/"+id+"/statistics");p.then(r=>{if(live)setReport(r)}).catch(()=>{if(live)setError("Statistiques indisponibles.")});return()=>{live=false}},[id,organization,revision]);

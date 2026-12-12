@@ -1,7 +1,11 @@
 from django.contrib import admin
 from django.urls import path
-from core import views, media_views, account_views, email_views, personal_views, organization_views, invitation_views, campaign_manage, campaign_reporting, checkout_views, payment_webhook, contribution_views
+from core import views, media_views, account_views, email_views, personal_views, organization_views, invitation_views, campaign_manage, campaign_reporting, checkout_views, payment_webhook, contribution_views, campaign_updates
 urlpatterns = [
+    path("api/v1/campaigns/<slug:slug>/updates/", campaign_updates.public_updates),
+    path("api/v1/manage/campaigns/<int:pk>/updates/", campaign_updates.updates),
+    path("api/v1/manage/campaigns/<int:pk>/updates/<uuid:update_id>/", campaign_updates.update_item),
+    path("api/v1/update-media/<uuid:update_id>/<str:version>/<int:width>/", campaign_updates.update_media),
     path("api/v1/campaigns/<slug:slug>/contributions/", contribution_views.public_contributions),
     path("api/v1/campaigns/<slug:slug>/messages/", contribution_views.public_messages),
     path("api/v1/account/contributions/<uuid:reference>/", contribution_views.contribution),

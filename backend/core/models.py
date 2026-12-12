@@ -224,3 +224,17 @@ class PaymentReconciliation(models.Model):
     action = models.CharField(max_length=16)
     outcome = models.CharField(max_length=40)
     created_at = models.DateTimeField(auto_now_add=True)
+
+class CampaignUpdate(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    campaign = models.ForeignKey(Campaign, on_delete=models.PROTECT, related_name="updates")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    title = models.CharField(max_length=160)
+    text = models.TextField(max_length=6000)
+    video_url = models.URLField(max_length=500, blank=True)
+    variants = models.JSONField(default=list, editable=False)
+    visible = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    class Meta:
+        ordering = ["-created_at", "-pk"]
