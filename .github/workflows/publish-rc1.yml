@@ -1,0 +1,55 @@
+name: Publish validated v1.0.0-rc.1 tag
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-collectez-v1-rc-1
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'diginot-sarl/collectez.org'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: diginot-sarl/collectez.org
+      CANDIDATE: 075eaae79b11ef0405324669a2deeb2d312d8149
+      CI_RUN: "48955242780"
+      RELEASE_TAG: v1.0.0-rc.1
+    steps:
+      - name: Verify immutable candidate and publish tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          run=$(gh api "repos/$GH_REPO/actions/runs/$CI_RUN")
+          jq -e --arg sha "$CANDIDATE" --arg repo "$GH_REPO" '
+            .head_sha == $sha and .head_branch == "main" and
+            .event == "push" and .path == ".github/workflows/ci.yml" and
+            .status == "completed" and .conclusion == "success" and
+            .head_repository.full_name == $repo
+          ' <<< "$run" >/dev/null
+          attempt=$(jq -r '.run_attempt' <<< "$run")
+          jobs=$(gh api "repos/$GH_REPO/actions/runs/$CI_RUN/jobs?filter=latest&per_page=100")
+          jq -e '
+            .total_count == 6 and
+            ([.jobs[] | select(.status == "completed" and .conclusion == "success") | .name] | sort)
+            == (["backend","frontend","integration","compose-smoke","browser-e2e","dependency-review"] | sort)
+          ' <<< "$jobs" >/dev/null
+          test "$attempt" -ge 2
+          branch_sha=$(gh api "repos/$GH_REPO/git/ref/heads/release/$RELEASE_TAG" --jq .object.sha)
+          test "$branch_sha" = "$CANDIDATE"
+          # Creating a ref is non-destructive: existing tags are never moved.
+          # Fail on any API error other than an existing exact lightweight tag.
+          if gh api -X POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$CANDIDATE"; then
+            echo "Tag created."
+          else
+            existing=$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq '.object | select(.type == "commit") | .sha')
+            test "$existing" = "$CANDIDATE"
+            echo "Exact tag already exists."
+          fi
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$RELEASE_TAG" --jq .object.sha)" = "$CANDIDATE"
+          echo "Validated candidate tagged: $RELEASE_TAG ($CANDIDATE)" >> "$GITHUB_STEP_SUMMARY"

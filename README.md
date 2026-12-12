@@ -30,3 +30,5 @@ Stockage des médias en production : [Contabo Object Storage](docs/contabo-stora
 [Déploiement de préproduction Docker / Dokploy](docs/deployment.md) — configuration non encore déployée.
 
 [Checklist de décision RC](docs/release-checklist.md) · [Cahier de recette fonctionnelle](docs/recette-fonctionnelle.md) · [Guide utilisateur et administrateur](docs/guide-utilisation.md)
+
+**Version candidate de recette :** [branche release/v1.0.0-rc.1](https://github.com/diginot-sarl/collectez.org/tree/release/v1.0.0-rc.1) — [dossier de livraison](docs/release-v1.0.0-rc.1.md). CI validée sur le commit 075eaae ; aucun déploiement réel.

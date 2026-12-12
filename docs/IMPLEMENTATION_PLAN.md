@@ -324,6 +324,10 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 - Audit corrigé 48955070385 : aucun signalement Python, npm production 0. Snapshot npm v3 intégral (104669 caractères JSON compact, 88 segments) récupéré et validé contre le manifeste ; package-lock.json commité et npm ci obligatoire (CI et Docker). Retest sur commit verrouillé requis. Diagnostics CI ne journalisent plus le lock complet.
 
+## Livraison candidate validée — 12 décembre 2026
+- Commit 075eaae, CI 48955242780 : six jobs réussis après relance Docker Hub ; charge légère et restauration PostgreSQL validées. Audits Python/npm sans signalement connu. Branche release/v1.0.0-rc.1 créée au commit validé, sans modifier le code candidat.
+- Dossier de livraison docs/release-v1.0.0-rc.1.md et workflow manuel de publication du tag sur le SHA immuable. Aucun tag créé à ce stade, aucune installation Dokploy. Recette métier et prestataires à exécuter.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
