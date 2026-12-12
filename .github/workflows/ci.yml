@@ -63,7 +63,7 @@ jobs:
           node-version: "22"
       - name: Install dependencies
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+          npm ci --no-audit --no-fund
       - run: npm run build
       - run: npm run typecheck
       - name: Upload generated dependency lock for review
@@ -102,7 +102,7 @@ jobs:
       - name: Build and smoke-test Next.js and API proxy
         working-directory: frontend
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+          npm ci --no-audit --no-fund
           npm run build
           npm run start -- --hostname 127.0.0.1 > /tmp/collectez-next.log 2>&1 &
           for i in {1..30}; do
@@ -208,7 +208,7 @@ jobs:
       - name: Build and exercise browser
         working-directory: frontend
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+          npm ci --no-audit --no-fund
           npm run build
           npm run start -- --hostname 127.0.0.1 > /tmp/e2e-next.log 2>&1 &
           for i in {1..30}; do
@@ -242,7 +242,7 @@ jobs:
           /tmp/collectez-dependencies/bin/pip check
           /tmp/collectez-dependencies/bin/pip freeze > dependency-review/requirements-resolved.txt
           cd frontend
-          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+          npm ci --no-audit --no-fund
           cp package-lock.json ../dependency-review/package-lock.json
           npm ls --all --json > ../dependency-review/npm-tree.json
       - name: Audit resolved packages (blocking)
@@ -260,7 +260,7 @@ jobs:
             echo "::error::Dependency findings or audit service error; review artifacts before release."
             exit 1
           fi
-      - name: Summarize audit findings and export public lock snapshot
+      - name: Summarize audit findings
         if: always()
         run: python scripts/dependency_summary.py
       - name: Upload dependency reports

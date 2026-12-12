@@ -322,6 +322,8 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 - Stabilisation : contrôle de charge légère locale (60 GET, concurrence 5, p95 par route), dump/restauration PostgreSQL dans base CI distincte, comparaison des migrations et catégories. Corrections du smoke intégration pour ne pas masquer un échec auth ou charge. Exécution CI à vérifier ; recette VPS et médias à poursuivre.
 
+- Audit corrigé 48955070385 : aucun signalement Python, npm production 0. Snapshot npm v3 intégral (104669 caractères JSON compact, 88 segments) récupéré et validé contre le manifeste ; package-lock.json commité et npm ci obligatoire (CI et Docker). Retest sur commit verrouillé requis. Diagnostics CI ne journalisent plus le lock complet.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |

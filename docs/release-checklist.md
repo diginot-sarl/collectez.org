@@ -3,7 +3,8 @@
 - CI Docker de la tranche 23 : réussie (48953610310).
 - CI 48954694850 : tous les jobs réussis, y compris les quatre parcours Chromium ; les audits étaient alors consultatifs. Nouvelle validation requise après mises à jour.
 - Audit 48954694850 : Pillow 12.3.0, 42 signalements (correctif indiqué 13.0.0) ; npm, 4 signalements élevés dans la chaîne Firebase/Firestore/gRPC (correctif indiqué Firebase 13.5.0). Mises à jour appliquées selon ces rapports ; audit désormais bloquant, retest requis.
-- Lock npm : artefact CI disponible, pas encore commité. Contraintes Python Linux présentes, pas de hashes.
+- Lock npm v3 récupéré intégralement depuis le job audit 48955070385 après mise à jour, comparé au manifeste et intégré. npm ci obligatoire en CI et Docker. Contraintes Python Linux présentes, pas de hashes.
+- Audit de la CI 48955070385 : aucun signalement Python ni npm de production ; nouvelle vérification sur le commit verrouillé requise.
 ## Avant tag RC
 - [ ] CI sur le commit candidat : backend SQLite/PostgreSQL, build/typecheck, intégration, Compose, Chromium.
 - [ ] Audits npm et Python examinés ; vulnérabilités bloquantes résolues, erreurs de collecte traitées ; décision documentée.
