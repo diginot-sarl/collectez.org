@@ -14,6 +14,7 @@ from .models import Campaign, CampaignMedia, OrganizationMembership
 from .image_processing import optimize_image
 from .campaign_permissions import can_edit, lock_campaign
 from .campaign_audit import record
+from .campaign_updates import remove_keys
 
 MAX_GALLERY = 12
 
@@ -75,6 +76,48 @@ class GalleryManage(APIView):
 
 class GalleryItem(APIView):
     permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request, pk, media_id):
+        campaign=get_object_or_404(Campaign,pk=pk)
+        if not can_edit(campaign,request.user):
+            raise Http404
+        if not request.user.email_verified_at:
+            return Response({"detail":"Email vérifié requis."},status=403)
+        if campaign.status!=Campaign.Status.DRAFT:
+            return Response({"detail":"Brouillon requis."},status=409)
+        get_object_or_404(campaign.media,pk=media_id)
+        serializer=UploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            variants=optimize_image(serializer.validated_data["image"])
+        except ValidationError as exc:
+            return Response({"image":exc.messages},status=400)
+        saved=[]
+        try:
+            with transaction.atomic():
+                campaign=lock_campaign(pk)
+                if not can_edit(campaign,request.user):
+                    raise Http404
+                if campaign.status!=Campaign.Status.DRAFT:
+                    return Response({"detail":"Brouillon requis."},status=409)
+                old=get_object_or_404(campaign.media,pk=media_id)
+                replacement=CampaignMedia(campaign=campaign,position=old.position,caption=serializer.validated_data["caption"])
+                records=[]
+                for variant in variants:
+                    key=default_storage.save(f"campaigns/{replacement.pk}/{variant['width']}.webp",ContentFile(variant["data"]))
+                    saved.append(key)
+                    records.append({k:v for k,v in variant.items() if k!="data"}|{"key":key})
+                keys=[v["key"] for v in old.variants]
+                replacement.variants=records
+                old.delete()
+                replacement.save(force_insert=True)
+                record(campaign,request.user,"photo_replaced",["gallery"])
+                transaction.on_commit(lambda:remove_keys(keys),robust=True)
+        except Exception:
+            remove_keys(saved)
+            raise
+        return Response(describe_media(replacement))
 
     @transaction.atomic
     def delete(self, request, pk, media_id):

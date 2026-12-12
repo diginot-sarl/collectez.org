@@ -262,6 +262,10 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - 7 nouveaux tests écrits ; CI à vérifier. Limite proposée 100 actualités par cagnotte, 6000 caractères et une photo par actualité. La recette Contabo réelle reste ouverte.
 - Suite : URL personnalisées, remplacement galerie et suppression sécurisée des brouillons.
 
+- Tranche 17-B : liens /@handle/slug avec validation organisation et redirection permanente des anciennes URL organisationnelles ; campagnes personnelles inchangées. Cartes et partage utilisent le lien canonique.
+- Remplacement atomique des photos de brouillon (nouvel identifiant, même position, nettoyage après commit). Suppression logique des brouillons jamais publiés sans activité : statut discarded, retrait des registres, effacement du numéro et galerie, audit conservé. 5 tests supplémentaires, CI à vérifier.
+- Le nettoyage systématique des objets orphelins, bénéficiaires et recette réelle restent ouverts.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |

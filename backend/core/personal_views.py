@@ -84,7 +84,7 @@ def campaigns(request):
     denied = auth_required(request)
     if denied is not None:
         return denied
-    qs = Campaign.objects.filter(owner=request.user,organization__isnull=True).order_by("-created_at","-pk")
+    qs = Campaign.objects.filter(owner=request.user,organization__isnull=True).exclude(status=Campaign.Status.DISCARDED).order_by("-created_at","-pk")
     return page_result(request,qs,lambda c:{"id":c.pk,"title":c.title,"slug":c.slug,
         "status":c.status,"goal":str(c.goal),"currency":c.currency,"created_at":c.created_at.isoformat()})
 

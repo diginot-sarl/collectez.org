@@ -95,4 +95,4 @@ def organization_statistics(request,pk):
         return denied
     if not OrganizationMembership.objects.filter(organization_id=pk,user=request.user).exists():
         return not_found()
-    return JsonResponse({"currencies":report(Campaign.objects.filter(organization_id=pk))})
+    return JsonResponse({"currencies":report(Campaign.objects.filter(organization_id=pk).exclude(status=Campaign.Status.DISCARDED))})

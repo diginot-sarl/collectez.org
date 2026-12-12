@@ -75,6 +75,7 @@ class Campaign(models.Model):
         DRAFT = "draft", "Brouillon"
         PUBLISHED = "published", "Publiée"
         CLOSED = "closed", "Clôturée"
+        DISCARDED = "discarded", "Brouillon supprimé"
     class Currency(models.TextChoices):
         CDF = "CDF", "Franc congolais"
         USD = "USD", "Dollar américain"

@@ -17,6 +17,7 @@ from .media_views import describe_media
 from .models import Campaign, CampaignType, Organization, OrganizationMembership, phone_validator
 from .services import publish_campaign
 from .campaign_audit import record
+from .campaign_updates import remove_keys
 
 class DraftInput(serializers.Serializer):
     title=serializers.CharField(max_length=160)
@@ -190,5 +191,28 @@ def organization_campaigns(request,pk):
     member=OrganizationMembership.objects.filter(organization_id=pk,user=request.user).first()
     if not member:
         return not_found()
-    qs=Campaign.objects.filter(organization_id=pk).order_by("-created_at","-pk")
+    qs=Campaign.objects.filter(organization_id=pk).exclude(status=Campaign.Status.DISCARDED).order_by("-created_at","-pk")
     return page_result(request,qs,lambda c:summary(c,member.role in EDIT_ROLES))
+
+@never_cache
+@csrf_protect
+@require_POST
+def discard(request,pk):
+    denied=check_write(request)
+    if denied is not None:
+        return denied
+    with transaction.atomic():
+        c=lock_campaign(pk)
+        if not can_edit(c,request.user):
+            return not_found()
+        if c.status!=Campaign.Status.DRAFT or c.published_at or c.contributors.exists() or c.payment_intents.exists() or c.updates.exists() or c.messages.exists():
+            return error("Seul un brouillon jamais publié et sans activité peut être supprimé.",409)
+        keys=[v["key"] for m in c.media.all() for v in m.variants]
+        c.media.all().delete()
+        c.status=Campaign.Status.DISCARDED
+        c.cover_url=""
+        c.reception_phone=""
+        c.save(update_fields=["status","cover_url","reception_phone"])
+        record(c,request.user,"draft_discarded",["status","gallery","reception_phone"])
+        transaction.on_commit(lambda:remove_keys(keys),robust=True)
+    return JsonResponse({"discarded":True})

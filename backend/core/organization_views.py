@@ -107,7 +107,7 @@ def organization(request,pk):
         if not member:
             return not_found()
         data=private_data(member)
-        data["campaign_count"]=Campaign.objects.filter(organization_id=pk).count()
+        data["campaign_count"]=Campaign.objects.filter(organization_id=pk).exclude(status=Campaign.Status.DISCARDED).count()
         return JsonResponse(data)
     denied=verified(request)
     if denied is not None:

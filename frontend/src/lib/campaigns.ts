@@ -36,3 +36,5 @@ export async function getOrganization(handle:string):Promise<PublicOrganization|
  if(!res.ok)throw new Error("API indisponible");
  return res.json();
 }
+
+export function publicCampaignPath(c:Pick<Campaign,"organization_handle"|"slug">){return c.organization_handle?"/@"+encodeURIComponent(c.organization_handle)+"/"+encodeURIComponent(c.slug):"/campaigns/"+encodeURIComponent(c.slug)}

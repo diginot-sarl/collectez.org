@@ -5,7 +5,7 @@ from .models import Campaign, Organization, OrganizationMembership
 EDIT_ROLES={"owner","admin","editor"}
 
 def can_edit(campaign,user):
-    if not user.is_authenticated or not user.is_active:
+    if campaign.status==Campaign.Status.DISCARDED or not user.is_authenticated or not user.is_active:
         return False
     if campaign.organization_id:
         return OrganizationMembership.objects.filter(organization_id=campaign.organization_id,user=user,role__in=EDIT_ROLES).exists()
