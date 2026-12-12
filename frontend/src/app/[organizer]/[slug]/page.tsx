@@ -1,5 +1,6 @@
 import {notFound} from "next/navigation";
 import {getCampaign} from "@/lib/campaigns";
+import {campaignMetadata} from "@/lib/seo";
 import {CampaignDetailView} from "@/components/campaign-detail-view";
 export const dynamic="force-dynamic";
 type Params=Promise<{organizer:string;slug:string}>;
@@ -11,6 +12,6 @@ async function load(params:Params){
  return c;
 }
 export async function generateMetadata({params}:{params:Params}){
- const c=await load(params);return {title:c.title,description:c.description.slice(0,160)};
+ const c=await load(params);return campaignMetadata(c);
 }
 export default async function Page({params}:{params:Params}){return <CampaignDetailView campaign={await load(params)}/>}

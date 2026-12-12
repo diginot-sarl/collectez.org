@@ -289,6 +289,11 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Accueil éditorial, CTA double, cartes homogènes, états sans photo, ordre mobile galerie/contribution/contenu, navigation sticky et responsive, styles de backoffice, boutons/champs, contraste et impression. Drawer natif partagé pour les principaux registres administratifs. Aucun changement métier.
 - Police système retenue provisoirement ; photographie hero autorisée et logo définitif non disponibles. Recette visuelle réelle et tests navigateur restent ouverts. CI à vérifier.
 
+## Tranche 22 — L09-B : SEO, mesure d'audience et confidentialité
+- Canonicals, Open Graph, sitemap dynamique, robots et noindex des routes privées ; indexation désactivée par défaut.
+- Firebase Analytics facultatif avec choix explicite et deux flags désactivés, événements agrégés sans identifiants métier. Configuration GA4 et vérification réseau obligatoires avant activation.
+- Projets de conditions d'utilisation et confidentialité, liens footer et contact configurable. Validation juridique, exercice effectif des droits et versionnage avant production. Aucun paiement ou analytics réel activé.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -329,4 +334,4 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI tranches 18/19 puis modération, notifications et audit ; recette ePayLink UAT externe requise ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI tranche 22 puis Docker, Dokploy et préproduction ; recette ePayLink UAT externe requise ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.

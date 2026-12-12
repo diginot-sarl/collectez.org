@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {money,publicCampaignPath,type Campaign} from "@/lib/campaigns";
+import {TrackedAction} from "@/components/tracked-action";
 import {Button} from "@/components/ui/button";
 import {MageIcon} from "@/components/mage-icon";
 import {CampaignProgress} from "@/components/campaign-progress";
@@ -21,7 +22,7 @@ export function CampaignDetailView({campaign:c}:{campaign:Campaign}){
  <div className="mt-6"><CampaignProgress collected={c.collected} goal={c.goal}/></div>
  <div className="mt-3 flex flex-wrap justify-between gap-3 text-sm"><span>{Math.round(pct)} % de l’objectif</span><span className="text-muted-foreground">{c.contributor_count} participant{c.contributor_count!==1?"s":""}</span></div>
  <p className="mt-3 text-sm text-muted-foreground">Restant : {money(String(remaining),c.currency)}</p>
- <Button asChild className="mt-6 w-full" size="lg"><a href={"/payment/"+encodeURIComponent(c.slug)}>Contribuer <MageIcon name="arrow-right" className="size-5"/></a></Button><p className="mt-2 text-xs text-muted-foreground">Paiements de test réservés aux cagnottes UAT autorisées. Aucun encaissement réel.</p>
+ <Button asChild className="mt-6 w-full" size="lg"><TrackedAction href={"/payment/"+encodeURIComponent(c.slug)} event="contribution_click">Contribuer <MageIcon name="arrow-right" className="size-5"/></TrackedAction></Button><p className="mt-2 text-xs text-muted-foreground">Paiements de test réservés aux cagnottes UAT autorisées. Aucun encaissement réel.</p>
  <div className="mt-6 border-t border-border pt-5"><h2 className="mb-3 text-sm font-semibold">Mobilisez votre entourage</h2><CampaignShare title={c.title} path={publicCampaignPath(c)}/></div>
  <Link href={"/my-account/support?campaign="+encodeURIComponent(c.slug)} className="mt-5 block text-center text-xs text-muted-foreground underline">Signaler cette cagnotte</Link></aside>
  <div className="min-w-0 lg:col-start-1 lg:row-start-2">

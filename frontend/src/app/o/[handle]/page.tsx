@@ -1,10 +1,11 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {getOrganization,getCatalog} from "@/lib/campaigns";
+import {pageMetadata,noIndex} from "@/lib/seo";
 import {CampaignCard} from "@/components/campaign-card";
 import {Button} from "@/components/ui/button";
 export const dynamic="force-dynamic";
-export async function generateMetadata({params}:{params:Promise<{handle:string}>}){const {handle}=await params;try{const org=await getOrganization(handle);return {title:org?.name||"Organisation",description:org?.description.slice(0,160)}}catch{return {title:"Organisation"}}}
+export async function generateMetadata({params}:{params:Promise<{handle:string}>}){const {handle}=await params;try{const org=await getOrganization(handle);return org?pageMetadata(org.name,org.description||"Découvrez les cagnottes de cette organisation.","/o/"+encodeURIComponent(org.handle),org.logo_url||undefined):{title:"Organisation",robots:noIndex}}catch{return {title:"Organisation",robots:noIndex}}}
 export default async function Profile({params,searchParams}:{params:Promise<{handle:string}>;searchParams:Promise<{page?:string}>}){
  const {handle}=await params;const org=await getOrganization(handle);if(!org)notFound();
  const query=await searchParams;const requested=typeof query.page==="string"&&/^\d{1,8}$/.test(query.page)?Math.max(1,Number(query.page)):1;

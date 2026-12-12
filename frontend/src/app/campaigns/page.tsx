@@ -1,9 +1,10 @@
 import Link from "next/link";
 import {getCatalog,getCategories,type CatalogQuery} from "@/lib/campaigns";
+import {pageMetadata,noIndex} from "@/lib/seo";
 import {CampaignCard} from "@/components/campaign-card";
 import {Button} from "@/components/ui/button";
 import {MageIcon} from "@/components/mage-icon";
-export const metadata={title:"Les cagnottes"};
+export async function generateMetadata({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){const p=await searchParams;const m=pageMetadata("Les cagnottes","Découvrez les causes solidaires et les projets à soutenir en RDC.","/campaigns");return Object.values(p).some(Boolean)?{...m,robots:noIndex}:m}
 export const dynamic="force-dynamic";
 function single(v:string|string[]|undefined){return typeof v==="string"?v:""}
 export default async function Campaigns({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){

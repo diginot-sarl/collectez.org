@@ -1,29 +1,15 @@
 "use client";
-import {useEffect} from "react";
-import {getApp,getApps,initializeApp} from "firebase/app";
-
-export function Analytics() {
- useEffect(() => {
-  if(process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== "true" || !process.env.NEXT_PUBLIC_FIREBASE_API_KEY) return;
-  // Email action links may contain sensitive fragments. Do not initialize here.
-  if (/^\/(verify-email|reset-password|forgot-password|accept-invitation|login|signup|my-account|organizations|payment|backoffice)(\/|$)/.test(window.location.pathname) || window.location.hash.includes("token=")) return;
-  // Explicit deployment enablement only after privacy configuration has been reviewed.
-  // Disable automatic page views; never forward query strings or account/payment routes.
-  let cancelled=false;
-  void import("firebase/analytics").then(async ({isSupported,initializeAnalytics})=>{
-   if(!(await isSupported()) || cancelled) return;
-   const app=getApps().length?getApp():initializeApp({
-    apiKey:process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-    authDomain:process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-    projectId:process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-    storageBucket:process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-    messagingSenderId:process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-    appId:process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-    measurementId:process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
-   });
-   initializeAnalytics(app,{config:{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false}});
-  }).catch(()=>{/* Analytics must not block the application. */});
-  return ()=>{cancelled=true};
- },[]);
- return null;
+import {useEffect,useState} from "react";
+import {usePathname} from "next/navigation";
+import {Button} from "@/components/ui/button";
+import {analyticsPage,chooseAnalytics,readChoice,enabled,activate} from "@/lib/analytics-client";
+export function Analytics(){
+ const pathname=usePathname(),[choice,setChoice]=useState<"yes"|"no"|null>(null),[ready,setReady]=useState(false),[settings,setSettings]=useState(false);
+ useEffect(()=>{setChoice(readChoice());setReady(true);const open=()=>setSettings(true);window.addEventListener("collectez:privacy",open);return()=>window.removeEventListener("collectez:privacy",open)},[]);
+ useEffect(()=>{if(!ready||!enabled)return;let active=true;void activate(choice==="yes",pathname,()=>active);return()=>{active=false}},[ready,choice,pathname]);
+ function decide(value:"yes"|"no"){chooseAnalytics(value);setChoice(value);setSettings(false)}
+ if(!ready||!enabled||!analyticsPage(pathname))return null;
+ if(choice!==null&&!settings)return null;
+ return <aside role="region" aria-label="Préférences de confidentialité" className="fixed bottom-3 left-3 right-3 z-50 mx-auto max-w-xl rounded-2xl border border-border bg-card p-5 shadow-lg print:hidden"><h2 className="font-semibold">Mesure d’audience</h2><p className="mt-2 text-sm text-muted-foreground">Les statistiques facultatives nous aident à améliorer les pages publiques. Elles ne sont pas nécessaires pour contribuer ou utiliser votre compte.</p><a href="/privacy" className="mt-2 inline-block text-xs underline">Politique de confidentialité</a><div className="mt-4 flex flex-wrap gap-2"><Button variant="outline" onClick={()=>decide("no")}>Refuser</Button><Button onClick={()=>decide("yes")}>Accepter</Button></div></aside>
 }
+export function AnalyticsPreferences(){return enabled?<Button variant="outline" onClick={()=>window.dispatchEvent(new Event("collectez:privacy"))}>Préférences de mesure d’audience</Button>:<p className="text-sm text-muted-foreground">La mesure d’audience est désactivée sur cette instance.</p>}
