@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 from .models import Campaign, CampaignMedia, OrganizationMembership
 from .image_processing import optimize_image
 from .campaign_permissions import can_edit, lock_campaign
+from .campaign_audit import record
 
 MAX_GALLERY = 12
 
@@ -65,6 +66,7 @@ class GalleryManage(APIView):
                     records.append({k: v for k,v in variant.items() if k != "data"} | {"key": key})
                 media.variants = records
                 media.save(force_insert=True)
+                record(campaign,request.user,"photo_added",["gallery"])
         except Exception:
             for key in saved:
                 default_storage.delete(key)
@@ -84,6 +86,7 @@ class GalleryItem(APIView):
         item = get_object_or_404(campaign.media, pk=media_id)
         keys = [v["key"] for v in item.variants]
         item.delete()
+        record(campaign,request.user,"photo_removed",["gallery"])
         def cleanup():
             for key in keys:
                 default_storage.delete(key)

@@ -206,6 +206,14 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 - Correctif : limite JSON spécifique à la création/édition (128 Kio), positions temporaires galerie compatibles smallint PostgreSQL. Description longue testée.
 
+## Tranche L05-B — Édition encadrée, audit et statistiques
+- CI L05-A réussie (48920692448), 73 tests backend, build et intégration.
+- Publication : titre et description modifiables via endpoint dédié ; objectif, devise, catégorie, bénéficiaire et galerie verrouillés. Slug inchangé ; clôture définitive et non publique comme précédemment. Aucun encaissement activé.
+- Journal des opérations de création, édition, publication, clôture, ajout/suppression/ordre galerie. Audit en transaction, sans valeurs privées ; lecture paginée par éditeurs autorisés. Historique antérieur non reconstitué.
+- Statistiques par devise et statut de transaction, distinctes du solde ou du reversement ; excluent les incohérences de devise. Registres et tableau de bord organisation enrichis.
+- Catégories administrables dans Django Admin (permissions natives). 7 nouveaux tests ; CI à vérifier.
+- Vérification du bénéficiaire ePayLink, transfert de propriété, remplacement atomique des photos, URL @handle, audit transverse et stockage S3 restent ouverts.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -225,7 +233,7 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 | 756f61b | Organisations, rôles, profils publics, logos | CI réussie (48860343252) |
 
 | 6e785b7 | Invitations Resend | CI réussie (48873112329) |
-| 6e6ee2e | Cycle de vie des cagnottes et galerie | CI à vérifier |
+| 6e6ee2e à a8825ee | Cycle de vie des cagnottes et galerie | CI réussie (48920692448) |
 
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.
@@ -233,4 +241,4 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI L05-A puis finaliser cycle de vie, audit et prérequis ePayLink. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI L05-B, préparer client ePayLink en UAT sans réception réelle tant que le contrat bénéficiaire n'est pas confirmé. Verrouillage des dépendances et identité graphique restent ouverts.

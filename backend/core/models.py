@@ -142,3 +142,12 @@ class CampaignMedia(models.Model):
     class Meta:
         ordering = ["position", "created_at", "id"]
         constraints = [models.UniqueConstraint(fields=["campaign", "position"], name="unique_campaign_media_position")]
+
+class CampaignAudit(models.Model):
+    campaign = models.ForeignKey(Campaign, on_delete=models.PROTECT, related_name="audit_events")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    action = models.CharField(max_length=40)
+    changed_fields = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        ordering = ["-created_at", "-pk"]

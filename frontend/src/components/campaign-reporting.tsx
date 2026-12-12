@@ -1,0 +1,22 @@
+"use client";
+import {useEffect,useState} from "react";
+import {Button} from "@/components/ui/button";
+import {manageRequest} from "@/lib/campaign-manage-client";
+import {personalRequest} from "@/lib/account-client";
+type Totals={currency:string;campaign_count:number;contributor_count:number;statuses:Record<string,{amount:string;count:number}>};
+type Report={currencies:Totals[]};
+type Event={id:number;action:string;actor:string;changed_fields:string[];created_at:string};
+type Audit={results:Event[];page:number;pages:number;count:number};
+const actions:Record<string,string>={created:"Création",draft_updated:"Brouillon modifié",published:"Publication",closed:"Clôture",editorial_updated:"Contenu modifié",gallery_reordered:"Galerie réordonnée",photo_added:"Photo ajoutée",photo_removed:"Photo supprimée"};
+const statuses:Record<string,string>={confirmed:"Confirmés",pending:"En attente",failed:"Échoués",refunded:"Remboursés"};
+const fieldLabels:Record<string,string>={title:"Titre",description:"Description",goal:"Objectif",currency:"Devise",reception_phone:"Numéro de réception",campaign_type_id:"Catégorie",status:"Statut",gallery:"Galerie"};
+export function CampaignStatistics({id,organization=false,revision=0}:{id:number;organization?:boolean;revision?:number}){
+ const [report,setReport]=useState<Report|null>(null),[error,setError]=useState("");
+ useEffect(()=>{let live=true;setReport(null);setError("");const p=organization?personalRequest<Report>("organizations/"+id+"/statistics"):manageRequest<Report>("/"+id+"/statistics");p.then(r=>{if(live)setReport(r)}).catch(()=>{if(live)setError("Statistiques indisponibles.")});return()=>{live=false}},[id,organization,revision]);
+ return <section className="mt-6 rounded-3xl border border-border p-6"><h2 className="text-xl font-bold">Statistiques des contributions</h2><p className="mt-2 text-sm text-muted-foreground">Montants des transactions par statut et devise, hors frais et reversements. Aucun solde bancaire calculé.</p>{error?<p role="alert" className="mt-4">{error}</p>:!report?<p role="status" className="mt-4">Chargement…</p>:<div className="mt-5 grid gap-4 md:grid-cols-2">{report.currencies.map(c=><article key={c.currency} className="rounded-2xl bg-secondary p-4"><h3 className="font-semibold">{c.currency}</h3><p className="mt-2 text-sm text-muted-foreground">{c.campaign_count} cagnotte(s) · {c.contributor_count} contributeur(s) confirmé(s)</p><dl className="mt-3 grid gap-2">{Object.entries(c.statuses).map(([status,v])=><div key={status} className="flex flex-wrap justify-between gap-2 text-sm"><dt>{statuses[status]||status} ({v.count})</dt><dd className="font-medium">{new Intl.NumberFormat("fr-CD",{style:"currency",currency:c.currency}).format(Number(v.amount))}</dd></div>)}</dl></article>)}</div>}</section>
+}
+export function CampaignAuditList({id,revision=0}:{id:number;revision?:number}){
+ const [page,setPage]=useState(1),[data,setData]=useState<Audit|null>(null),[error,setError]=useState("");
+ useEffect(()=>{let live=true;setData(null);setError("");manageRequest<Audit>("/"+id+"/audit?page="+page).then(r=>{if(live)setData(r)}).catch(()=>{if(live)setError("Journal indisponible.")});return()=>{live=false}},[id,page,revision]);
+ return <section className="mt-6 rounded-3xl border border-border p-6"><h2 className="text-xl font-bold">Journal des opérations</h2>{error?<p role="alert">{error}</p>:!data?<p role="status">Chargement…</p>:!data.count?<p className="mt-3 text-sm text-muted-foreground">Aucune opération enregistrée.</p>:<div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-border"><th className="p-2">Action</th><th className="p-2">Auteur</th><th className="p-2">Champs</th><th className="p-2">Date</th></tr></thead><tbody>{data.results.map(e=><tr key={e.id} className="border-b border-border"><td className="p-2 font-medium">{actions[e.action]||e.action}</td><td className="p-2">{e.actor}</td><td className="p-2">{e.changed_fields.map(f=>fieldLabels[f]||f).join(", ")||"—"}</td><td className="p-2">{new Date(e.created_at).toLocaleString("fr-CD",{timeZone:"Africa/Kinshasa"})}</td></tr>)}</tbody></table></div>}{data&&data.pages>1&&<div className="mt-4 flex justify-between"><Button variant="outline" disabled={data.page<=1} onClick={()=>setPage(data.page-1)}>Précédent</Button><span>{data.page}/{data.pages}</span><Button variant="outline" disabled={data.page>=data.pages} onClick={()=>setPage(data.page+1)}>Suivant</Button></div>}</section>
+}

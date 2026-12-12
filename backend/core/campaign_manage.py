@@ -16,6 +16,7 @@ from .campaign_permissions import can_edit, lock_campaign, EDIT_ROLES
 from .media_views import describe_media
 from .models import Campaign, CampaignType, Organization, OrganizationMembership, phone_validator
 from .services import publish_campaign
+from .campaign_audit import record
 
 class DraftInput(serializers.Serializer):
     title=serializers.CharField(max_length=160)
@@ -79,6 +80,7 @@ def create(request):
         if invalid is not None:
             return invalid
         c.save()
+        record(c,request.user,"created")
         return JsonResponse(detail(c),status=201)
 
 @never_cache
@@ -105,10 +107,14 @@ def manage(request,pk):
             return not_found()
         if c.status!=Campaign.Status.DRAFT:
             return error("Seuls les brouillons sont modifiables pour le moment.",409)
+        before={key:getattr(c,key) for key in ("title","description","goal","currency","reception_phone","campaign_type_id")}
         invalid=set_fields(c,data)
         if invalid is not None:
             return invalid
         c.save(update_fields=["title","description","goal","currency","reception_phone","campaign_type"])
+        changed=[key for key,value in before.items() if getattr(c,key)!=value]
+        if changed:
+            record(c,request.user,"draft_updated",changed)
         return JsonResponse(detail(c))
 
 @never_cache
@@ -138,6 +144,7 @@ def transition(request,pk,action):
             c.save(update_fields=["status"])
         else:
             return not_found()
+        record(c,request.user,"published" if action=="publish" else "closed",["status"])
         return JsonResponse(detail(c))
 
 @never_cache
@@ -171,6 +178,7 @@ def reorder(request,pk):
             row=rows[key]
             row.position=position
             row.save(update_fields=["position"])
+        record(c,request.user,"gallery_reordered",["gallery"])
         return JsonResponse(detail(c))
 
 @never_cache
