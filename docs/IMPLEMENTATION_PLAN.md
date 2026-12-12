@@ -282,7 +282,7 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - CI tranche 19 réussie (48949974140), correctif frontend tranche 18 validé.
 - Signalements et dossiers remboursement/litige par compte vérifié, recherche du code 10 chiffres réservée au propriétaire ou staff habilité ; suivi administratif sans changement du paiement. Un dossier ouvert par type et cible ; clôture auditée.
 - Notifications internes privées et file SMTP durable/dédupliquée : bienvenue, publication/clôture/modération, suivi de dossier ; confirmations/objectif/nouvelle contribution via service préparé et commande explicite pour Payment confirmé (pas UAT). Envoi Resend par commande, aucun cron actif. SMTP accepté != livraison ; envoi ambigu non relancé automatiquement.
-- Interfaces et tests à poursuivre, recette réelle et support invité restent ouverts.
+- Interfaces raccordées, 8 tests ajoutés ; CI à vérifier. Recette réelle, ordonnanceur et support invité restent ouverts. Voir docs/support-notifications.md.
 
 ## Journal des livraisons
 

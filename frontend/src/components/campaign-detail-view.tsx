@@ -25,5 +25,5 @@ export function CampaignDetailView({campaign:c}:{campaign:Campaign}){
  <p className="mt-3 text-sm text-muted-foreground">Restant : {money(String(remaining),c.currency)}</p>
  <Button asChild className="mt-6 w-full" size="lg"><a href={"/payment/"+encodeURIComponent(c.slug)}>Contribuer</a></Button><p className="mt-2 text-xs text-muted-foreground">Paiements de test réservés aux cagnottes UAT autorisées. Aucun encaissement réel.</p>
  <div className="mt-6 border-t border-border pt-5"><h2 className="mb-3 text-sm font-semibold">Mobilisez votre entourage</h2><CampaignShare title={c.title} path={publicCampaignPath(c)}/></div>
- </aside></div></main>
+ <Link href={"/my-account/support?campaign="+encodeURIComponent(c.slug)} className="mt-5 block text-center text-xs text-muted-foreground underline">Signaler cette cagnotte</Link></aside></div></main>
 }
