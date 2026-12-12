@@ -116,9 +116,6 @@ class Payment(models.Model):
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
     confirmed_at = models.DateTimeField(null=True, blank=True)
-    last_checked_at = models.DateTimeField(null=True, blank=True)
-    cancellation_requested_at = models.DateTimeField(null=True, blank=True)
-    provider_status = models.CharField(max_length=40, blank=True, editable=False)
     class Meta:
         constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="positive_payment_amount")]
 
@@ -181,6 +178,9 @@ class PaymentIntent(models.Model):
     provider_transaction_id = models.CharField(max_length=160, unique=True, null=True, blank=True, editable=False)
     provider_payment_id = models.CharField(max_length=160, unique=True, null=True, blank=True, editable=False)
     confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_checked_at = models.DateTimeField(null=True, blank=True)
+    cancellation_requested_at = models.DateTimeField(null=True, blank=True)
+    provider_status = models.CharField(max_length=40, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     class Meta:
