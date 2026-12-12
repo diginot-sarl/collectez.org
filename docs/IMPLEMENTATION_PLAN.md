@@ -302,7 +302,7 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 ## Tranche 23 — L10-A : Docker et préproduction
 - Dockerfiles Django/Gunicorn et Next.js, Compose PostgreSQL, Redis partagé, migration et seed, gateway privé derrière HTTPS Dokploy, worker opt-in. Configuration Contabo tenant, Resend, ePayLink UAT ; aucun secret ni déploiement réel.
-- Documentation sauvegarde/restauration et contrôle de readiness DB/cache. Tests Compose et validation CI à poursuivre ; lockfiles et recette prestataire ouverts.
+- Documentation sauvegarde/restauration et contrôle de readiness DB/cache. Job CI Compose ajouté (configuration, build, démarrage, health/session/accueil/catalogue/robots et check Django). Exécution à vérifier ; lockfiles et recette prestataire ouverts.
 
 ## Journal des livraisons
 

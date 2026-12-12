@@ -118,3 +118,41 @@ jobs:
           done
           cat /tmp/collectez-next.log /tmp/collectez-django.log
           exit 1
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure isolated smoke environment
+        run: |
+          umask 077
+          cat > .env <<'EOF'
+          SITE_URL=https://localhost
+          DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+          DJANGO_SECRET_KEY=ci-only-do-not-use-in-production-9f4e516eb8dc24e2768d50f88f2d
+          POSTGRES_PASSWORD=ci-only-password
+          RESEND_API_KEY=ci-no-smtp
+          CONTABO_S3_ENDPOINT_URL=https://eu2.contabostorage.com
+          CONTABO_S3_TENANT_ID=ci-tenant
+          CONTABO_S3_BUCKET_NAME=ci-test-bucket
+          CONTABO_S3_ACCESS_KEY_ID=ci-no-storage
+          CONTABO_S3_SECRET_ACCESS_KEY=ci-no-storage
+          EOF
+          docker compose config --quiet
+      - name: Build and start staging services
+        run: docker compose up -d --build --wait --wait-timeout 240
+      - name: Smoke test through private gateway
+        run: |
+          docker compose exec -T gateway wget -qO- --header='Host: localhost' http://127.0.0.1:8080/api/v1/health | python -c 'import json,sys; assert json.load(sys.stdin)["status"]=="ok"'
+          docker compose exec -T gateway wget -qO- --header='Host: localhost' http://127.0.0.1:8080/api/v1/auth/session | python -c 'import json,sys; d=json.load(sys.stdin); assert d["user"] is None and d["csrf_token"]'
+          docker compose exec -T gateway wget -qO- --header='Host: localhost' http://127.0.0.1:8080/ >/dev/null
+          docker compose exec -T gateway wget -qO- --header='Host: localhost' http://127.0.0.1:8080/campaigns >/dev/null
+          docker compose exec -T gateway wget -qO- http://127.0.0.1:8080/robots.txt | grep -F 'Disallow: /'
+          docker compose exec -T backend python manage.py check
+      - name: Inspect logs on failure
+        if: failure()
+        run: docker compose ps -a && docker compose logs --tail 100
+      - name: Remove isolated containers
+        if: always()
+        run: docker compose down -v --remove-orphans
