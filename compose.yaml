@@ -1,0 +1,135 @@
+# Docker Compose for an HTTPS-only trusted Dokploy ingress.
+# No database, cache, backend or frontend host port is published.
+x-backend: &backend
+  image: collectez-backend:local
+  build: ./backend
+  environment:
+    DJANGO_DEBUG: "0"
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
+    DJANGO_ALLOWED_HOSTS: "${DJANGO_ALLOWED_HOSTS:?Set DJANGO_ALLOWED_HOSTS},backend,localhost,127.0.0.1"
+    DJANGO_CSRF_TRUSTED_ORIGINS: ${SITE_URL:?Set HTTPS SITE_URL}
+    DJANGO_PRIVATE_HTTP: "1"
+    DJANGO_TRUST_PROXY: "1"
+    POSTGRES_HOST: db
+    POSTGRES_DB: collectez
+    POSTGRES_USER: collectez
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    REDIS_URL: redis://cache:6379/0
+    PUBLIC_SITE_URL: ${SITE_URL}
+    RESEND_API_KEY: ${RESEND_API_KEY:?Set RESEND_API_KEY}
+    DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-Collectez.org <noreply@collectez.org>}
+    MEDIA_STORAGE_BACKEND: contabo
+    CONTABO_S3_ENDPOINT_URL: ${CONTABO_S3_ENDPOINT_URL:?Set Contabo endpoint}
+    CONTABO_S3_TENANT_ID: ${CONTABO_S3_TENANT_ID:?Set Contabo tenant ID}
+    CONTABO_S3_BUCKET_NAME: ${CONTABO_S3_BUCKET_NAME:?Set Contabo bucket}
+    CONTABO_S3_ACCESS_KEY_ID: ${CONTABO_S3_ACCESS_KEY_ID:?Set Contabo access key}
+    CONTABO_S3_SECRET_ACCESS_KEY: ${CONTABO_S3_SECRET_ACCESS_KEY:?Set Contabo secret key}
+    CONTABO_S3_REGION: ${CONTABO_S3_REGION:-us-east-1}
+    CONTABO_S3_PREFIX: ${CONTABO_S3_PREFIX:-staging}
+    EPAYLINK_ENV: uat
+    EPAYLINK_UAT_ENABLED: ${EPAYLINK_UAT_ENABLED:-0}
+    EPAYLINK_UAT_CAMPAIGN_SLUGS: ${EPAYLINK_UAT_CAMPAIGN_SLUGS:-}
+    EPAYLINK_KEY_ID: ${EPAYLINK_KEY_ID:-}
+    EPAYLINK_SECRET_KEY: ${EPAYLINK_SECRET_KEY:-}
+    EPAYLINK_UAT_TERMINAL_STATES_VERIFIED: ${EPAYLINK_UAT_TERMINAL_STATES_VERIFIED:-0}
+    SEND_NOTIFICATIONS_ENABLED: ${SEND_NOTIFICATIONS_ENABLED:-0}
+    RECONCILE_UAT_ENABLED: ${RECONCILE_UAT_ENABLED:-0}
+  networks: [application, data]
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: collectez
+      POSTGRES_USER: collectez
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    networks: [data]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U collectez -d collectez"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  cache:
+    image: redis:7-alpine
+    command: ["redis-server","--save","","--appendonly","no","--maxmemory","128mb","--maxmemory-policy","noeviction"]
+    networks: [data]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *backend
+    command: ["sh","-ec","python manage.py migrate --noinput && python manage.py seed_campaign_types"]
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    restart: "no"
+  backend:
+    <<: *backend
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready/',timeout=4).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        API_BASE_URL: http://backend:8000/api/v1
+        SITE_URL: ${SITE_URL}
+        SITE_INDEXING_ENABLED: ${SITE_INDEXING_ENABLED:-false}
+        NEXT_PUBLIC_ANALYTICS_ENABLED: ${NEXT_PUBLIC_ANALYTICS_ENABLED:-false}
+        NEXT_PUBLIC_ANALYTICS_CONFIG_REVIEWED: ${NEXT_PUBLIC_ANALYTICS_CONFIG_REVIEWED:-false}
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:-}
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: collectez-org.firebaseapp.com
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: collectez-org
+        NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: collectez-org.firebasestorage.app
+        NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "243050253674"
+        NEXT_PUBLIC_FIREBASE_APP_ID: "1:243050253674:web:ad21e98d5a6024b96e6913"
+        NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: G-BRQYQQXB0V
+    environment:
+      API_BASE_URL: http://backend:8000/api/v1
+      SITE_URL: ${SITE_URL}
+      SITE_INDEXING_ENABLED: ${SITE_INDEXING_ENABLED:-false}
+      PRIVACY_CONTACT_EMAIL: ${PRIVACY_CONTACT_EMAIL:-}
+    networks: [application]
+    depends_on:
+      backend: {condition: service_healthy}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/robots.txt').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  gateway:
+    image: nginx:1.28-alpine
+    volumes: ["./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    networks: [application]
+    expose: ["8080"]
+    depends_on:
+      frontend: {condition: service_healthy}
+      backend: {condition: service_healthy}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","wget","-q","-O","/dev/null","http://127.0.0.1:8080/_health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  worker:
+    <<: *backend
+    command: ["python","manage.py","run_scheduled_jobs"]
+    depends_on:
+      backend: {condition: service_healthy}
+    restart: unless-stopped
+networks:
+  application:
+  data:
+    internal: true
+volumes:
+  postgres_data:

@@ -300,6 +300,10 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Suppression des sous-titres décoratifs, accroches redondantes et surtitres publics, personnels et administratifs. Conservation des titres, libellés fonctionnels, statuts, messages d'erreur et avertissements utiles.
 - Correctif TypeScript de l’événement Firebase page_view (CI 48952828919 : backend réussi, frontend en échec).
 
+## Tranche 23 — L10-A : Docker et préproduction
+- Dockerfiles Django/Gunicorn et Next.js, Compose PostgreSQL, Redis partagé, migration et seed, gateway privé derrière HTTPS Dokploy, worker opt-in. Configuration Contabo tenant, Resend, ePayLink UAT ; aucun secret ni déploiement réel.
+- Documentation sauvegarde/restauration et contrôle de readiness DB/cache. Tests Compose et validation CI à poursuivre ; lockfiles et recette prestataire ouverts.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |

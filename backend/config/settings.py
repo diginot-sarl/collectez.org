@@ -55,7 +55,12 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SECURE = not DEBUG
-SECURE_SSL_REDIRECT = not DEBUG
+# Internal HTTP is allowed only behind the private deployment gateway.
+# Public TLS and redirects are enforced at the trusted ingress.
+SECURE_SSL_REDIRECT = not DEBUG and os.getenv("DJANGO_PRIVATE_HTTP")!="1"
+if os.getenv("REDIS_URL"):
+    CACHES={"default":{"BACKEND":"django.core.cache.backends.redis.RedisCache","LOCATION":os.environ["REDIS_URL"],"KEY_PREFIX":"collectez"}}
+
 REST_FRAMEWORK = {"DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination", "PAGE_SIZE": 24}

@@ -26,3 +26,5 @@ Initialisation du dépôt. Ne pas utiliser pour des transactions réelles avant 
 Emails transactionnels : Resend SMTP. [Configuration et sécurité des comptes](docs/authentication.md).
 
 Stockage des médias en production : [Contabo Object Storage](docs/contabo-storage.md) (tenant ID obligatoire, bucket privé).
+
+[Déploiement de préproduction Docker / Dokploy](docs/deployment.md) — configuration non encore déployée.

@@ -58,7 +58,8 @@ def parse(request, cls, max_bytes=8192):
     return form.validated_data, None
 
 def rate_limit(request, action, limit):
-    # Basic local safeguard. Use shared cache and trusted edge rate limits before production.
+    # Shared Redis in Compose. REMOTE_ADDR is deliberately conservative behind a proxy;
+    # configure a verified client-IP trust chain and edge limits before production.
     ip = request.META.get("REMOTE_ADDR", "unknown")
     key = "auth:" + action + ":" + hashlib.sha256(ip.encode()).hexdigest()
     if cache.add(key, 1, timeout=300):
