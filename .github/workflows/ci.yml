@@ -243,6 +243,9 @@ jobs:
           if [ "$py_status" != 0 ] || [ "$npm_status" != 0 ]; then
             echo "::warning::Dependency findings or audit service error; review artifacts before release."
           fi
+      - name: Summarize audit findings and export public lock snapshot
+        if: always()
+        run: python scripts/dependency_summary.py
       - name: Upload dependency reports
         if: always()
         uses: actions/upload-artifact@v4

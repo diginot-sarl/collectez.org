@@ -7,7 +7,7 @@ Plateforme de financement participatif destinée à la République démocratique
 - `frontend/` : Next.js, TypeScript, Tailwind CSS, shadcn/ui, Mage Icons.
 - `backend/` : Django 5.2 LTS, Django REST Framework, PostgreSQL en production.
 - Paiements : ePayLink Checkout Modale (mode A), webhook HMAC, destination multi-bénéficiaires à confirmer.
-- Firebase Analytics côté navigateur, sans données personnelles.
+- Firebase Analytics facultatif, désactivé par défaut, configuration et collecte à contrôler avant activation.
 
 ## Principes
 
@@ -19,7 +19,7 @@ Les dons sont accessibles sans compte. La publication d'une cagnotte nécessite 
 
 ## État
 
-Initialisation du dépôt. Ne pas utiliser pour des transactions réelles avant validation de l'intégration de paiement, des contrôles de sécurité et des tests.
+Version candidate en préparation ; CI Docker réussie, recette navigateur et audit de dépendances en cours. Ne pas utiliser pour des transactions réelles avant validation de l'intégration de paiement, des contrôles de sécurité et des tests.
 
 [Démarrage local et vérifications](docs/local-development.md)
 
@@ -28,3 +28,5 @@ Emails transactionnels : Resend SMTP. [Configuration et sécurité des comptes](
 Stockage des médias en production : [Contabo Object Storage](docs/contabo-storage.md) (tenant ID obligatoire, bucket privé).
 
 [Déploiement de préproduction Docker / Dokploy](docs/deployment.md) — configuration non encore déployée.
+
+[Checklist de décision RC](docs/release-checklist.md) · [Cahier de recette fonctionnelle](docs/recette-fonctionnelle.md) · [Guide utilisateur et administrateur](docs/guide-utilisation.md)

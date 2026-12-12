@@ -311,6 +311,11 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 - Correctif du runner Playwright (Ubuntu 24.04, installation échouée sur 26.04) et contraintes Python Linux issues des versions installées en CI. Validation attendue, lock npm non intégré.
 
+## Tranche 25 — préparation RC
+- CI Docker tranche 23 réussie ; Chromium tranche 24 : 3/4, échec locator catégorie. Ajout du libellé accessible et nouvelle CI.
+- Audit Python 42 vulnérabilités dans un paquet ; diagnostics détaillés ajoutés à CI pour revue. Export contrôlé du lock npm public pour récupération et intégration. Tag RC non créé tant que les blocages persistent.
+- Cahier de recette, guides utilisateur/administrateur et checklist de décision : docs/recette-fonctionnelle.md, docs/guide-utilisation.md et docs/release-checklist.md. Résultats manuels non exécutés.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -351,4 +356,4 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI tranche 22 puis Docker, Dokploy et préproduction ; recette ePayLink UAT externe requise ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : stabiliser CI Chromium, traiter audits et intégrer lock npm, puis décider du tag RC ; recette ePayLink UAT externe requise ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.
