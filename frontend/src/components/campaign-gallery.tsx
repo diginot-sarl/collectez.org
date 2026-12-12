@@ -17,7 +17,7 @@ export function CampaignGallery({items,legacyCover}:{items:CampaignMedia[];legac
  useEffect(()=>{if(open&&!dialog.current?.open)dialog.current?.showModal();else if(!open&&dialog.current?.open)dialog.current.close()},[open]);
  const item=items[active]||items[0];
  const move=(delta:number)=>setActive(i=>(i+delta+items.length)%items.length);
- if(!item)return legacyCover?<img src={legacyCover} alt="Illustration de la cagnotte" decoding="async" referrerPolicy="no-referrer" className="aspect-video w-full rounded-3xl object-cover"/>:<div className="grid aspect-video place-items-center rounded-3xl bg-secondary text-muted-foreground">Cagnotte solidaire</div>;
+ if(!item)return legacyCover?<img src={legacyCover} alt="Illustration de la cagnotte" decoding="async" referrerPolicy="no-referrer" className="aspect-video w-full rounded-3xl object-cover"/>:<div className="grid aspect-video place-content-center justify-items-center gap-2 rounded-3xl bg-[#eaf3dc] text-[#51732a]"><MageIcon name="heart" className="size-12"/><span className="text-sm">Cagnotte solidaire</span></div>;
  return <section aria-label="Galerie de la cagnotte" className="grid gap-3">
   <button type="button" onClick={()=>setOpen(true)} className="relative aspect-video overflow-hidden rounded-3xl bg-secondary text-left" aria-label="Agrandir la photo">
    <Photo item={item} sizes="(min-width: 1024px) 60vw, 100vw" priority/>

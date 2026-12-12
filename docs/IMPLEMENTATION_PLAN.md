@@ -284,6 +284,11 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Notifications internes privées et file SMTP durable/dédupliquée : bienvenue, publication/clôture/modération, suivi de dossier ; confirmations/objectif/nouvelle contribution via service préparé et commande explicite pour Payment confirmé (pas UAT). Envoi Resend par commande, aucun cron actif. SMTP accepté != livraison ; envoi ambigu non relancé automatiquement.
 - Interfaces raccordées, 8 tests ajoutés ; CI à vérifier. Recette réelle, ordonnanceur et support invité restent ouverts. Voir docs/support-notifications.md.
 
+## Tranche 21 — L09-A : harmonisation graphique
+- CI tranche 20 réussie (48951259793).
+- Accueil éditorial, CTA double, cartes homogènes, états sans photo, ordre mobile galerie/contribution/contenu, navigation sticky et responsive, styles de backoffice, boutons/champs, contraste et impression. Aucun changement métier.
+- Police système retenue provisoirement ; photographie hero autorisée et logo définitif non disponibles. Recette visuelle réelle et tests navigateur restent ouverts. CI à vérifier.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
