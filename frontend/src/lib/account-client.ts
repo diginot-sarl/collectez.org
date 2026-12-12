@@ -1,4 +1,4 @@
-export type AccountUser={id:number;email:string;first_name:string;last_name:string;phone:string;email_verified:boolean;has_avatar:boolean};
+export type AccountUser={id:number;email:string;first_name:string;last_name:string;phone:string;email_verified:boolean;has_avatar:boolean;can_access_backoffice:boolean};
 export type Session={user:AccountUser|null;csrf_token:string};
 export class AccountError extends Error{
  constructor(message:string,public status:number){super(message)}

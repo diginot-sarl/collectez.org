@@ -37,7 +37,7 @@ def user_data(user):
         return None
     return {"id": user.pk, "email": user.email, "first_name": user.first_name,
         "last_name": user.last_name, "phone": user.phone, "email_verified": user.email_verified_at is not None,
-        "has_avatar": bool(user.avatar_key)}
+        "has_avatar": bool(user.avatar_key), "can_access_backoffice": bool(user.is_staff and user.is_active and (user.is_superuser or any(user.has_perm("core.view_"+name) for name in ("user","organization","campaign","payment","paymentintent","platformaudit"))))}
 
 def response(request, status=200):
     return JsonResponse({"user": user_data(request.user), "csrf_token": get_token(request)}, status=status)

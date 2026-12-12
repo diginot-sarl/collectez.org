@@ -266,6 +266,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Remplacement atomique des photos de brouillon (nouvel identifiant, même position, nettoyage après commit). Suppression logique des brouillons jamais publiés sans activité : statut discarded, retrait des registres, effacement du numéro et galerie, audit conservé. 5 tests supplémentaires, CI à vérifier.
 - Le nettoyage systématique des objets orphelins, bénéficiaires et recette réelle restent ouverts.
 
+## Tranche 18 — L08-A : socle backoffice et utilisateurs
+- CI tranche 17 réussie (48926991917). Code numérique, actualités, liens personnalisés, remplacement photo et suppression logique des brouillons validés en CI.
+- Backoffice /backoffice indépendant du chrome public, header fixe, menu responsive, dashboard filtré selon habilitations natives Django, registres utilisateurs et organisations paginés, recherche et filtre de statut. Audit administratif.
+- Suspension/réactivation des comptes ordinaires avec motif, protection des comptes staff et du compte courant, CSRF, transaction et invalidation des anciennes sessions par version de hash. Aucune suppression ou attribution de privilèges. Les cagnottes ne sont pas automatiquement suspendues. 
+- 10 tests backend ajoutés ; CI à vérifier. Documentation docs/backoffice.md. Prochain chantier : cagnottes, catégories et transactions (recherche code à 10 chiffres), modération, exports et notifications.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -298,10 +304,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 | e7b2db6 | Rapprochement et annulation UAT | CI réussie (48924486329) |
 | e510c0e | Contributions et messages | CI réussie (48925030340) |
 
+| 9e30545 | Actualités et finalisation des cagnottes | CI réussie (48926991917) |
+
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.
 - Choix Django recommandé et amorcé ; validation utilisateur définitive attendue.
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI tranches 15/16, poursuivre actualités et finalisation des cagnottes L07 ; recette ePayLink UAT externe requise ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI tranche 18 puis backoffice cagnottes et transactions ; recette ePayLink UAT externe requise ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.

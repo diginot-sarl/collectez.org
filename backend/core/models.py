@@ -4,6 +4,7 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models, IntegrityError, transaction
 from django.db.models import Q
+from django.utils.crypto import salted_hmac
 from .contribution_codes import generate_numeric_contribution_code
 
 phone_validator = RegexValidator(r"^\+243[0-9]{9}$", "Indiquez un numéro congolais au format +243 suivi de 9 chiffres.")
@@ -30,9 +31,16 @@ class User(AbstractUser):
     phone = models.CharField(max_length=13, validators=[phone_validator], blank=True)
     email_verified_at = models.DateTimeField(null=True, blank=True)
     avatar_key = models.CharField(max_length=255, blank=True, editable=False)
+    session_version = models.PositiveBigIntegerField(default=0, editable=False)
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
     objects = UserManager()
+
+    def _get_session_auth_hash(self, secret=None):
+        if not self.session_version:
+            return super()._get_session_auth_hash(secret=secret)
+        return salted_hmac("django.contrib.auth.models.AbstractBaseUser.get_session_auth_hash",
+            f"{self.password}:{self.session_version}",secret=secret,algorithm="sha256").hexdigest()
 
 class Organization(models.Model):
     name = models.CharField(max_length=160)
@@ -237,5 +245,15 @@ class CampaignUpdate(models.Model):
     visible = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+class PlatformAudit(models.Model):
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="platform_audits")
+    action = models.CharField(max_length=60)
+    target_type = models.CharField(max_length=40)
+    target_id = models.CharField(max_length=80)
+    reason = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
     class Meta:
         ordering = ["-created_at", "-pk"]
