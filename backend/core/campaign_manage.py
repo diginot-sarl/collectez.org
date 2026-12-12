@@ -17,6 +17,7 @@ from .media_views import describe_media
 from .models import Campaign, CampaignType, Organization, OrganizationMembership, phone_validator
 from .services import publish_campaign
 from .campaign_audit import record
+from .notification_service import campaign_event
 from .campaign_updates import remove_keys
 
 class DraftInput(serializers.Serializer):
@@ -146,6 +147,7 @@ def transition(request,pk,action):
         else:
             return not_found()
         record(c,request.user,"published" if action=="publish" else "closed",["status"])
+        campaign_event(c,f"campaign:{c.pk}:{action}","Cagnotte publiée" if action=="publish" else "Cagnotte clôturée")
         return JsonResponse(detail(c))
 
 @never_cache

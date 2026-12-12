@@ -1,7 +1,12 @@
 from django.contrib import admin
 from django.urls import path
-from core import views, media_views, account_views, email_views, personal_views, organization_views, invitation_views, campaign_manage, campaign_reporting, checkout_views, payment_webhook, contribution_views, campaign_updates, backoffice_views, backoffice_finance
+from core import views, media_views, account_views, email_views, personal_views, organization_views, invitation_views, campaign_manage, campaign_reporting, checkout_views, payment_webhook, contribution_views, campaign_updates, backoffice_views, backoffice_finance, support_views
 urlpatterns = [
+    path("api/v1/account/support/", support_views.cases),
+    path("api/v1/backoffice/support/", support_views.staff_cases),
+    path("api/v1/backoffice/support/<uuid:reference>/", support_views.review),
+    path("api/v1/account/notifications/", support_views.notifications),
+    path("api/v1/account/notifications/read/", support_views.read),
     path("api/v1/backoffice/campaigns/", backoffice_finance.campaigns),
     path("api/v1/backoffice/campaigns/<int:pk>/status/", backoffice_finance.campaign_status),
     path("api/v1/backoffice/categories/", backoffice_finance.categories),

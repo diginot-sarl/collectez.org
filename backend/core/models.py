@@ -162,8 +162,13 @@ class Message(models.Model):
 class Notification(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")
     text = models.CharField(max_length=255)
+    event_key = models.CharField(max_length=180, null=True, blank=True)
+    email_state = models.CharField(max_length=12, default="none")
+    email_updated_at = models.DateTimeField(null=True, blank=True)
     read_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user","event_key"],name="unique_notification_event")]
 
 class CampaignMedia(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -258,3 +263,29 @@ class PlatformAudit(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+class SupportCase(models.Model):
+    class Kind(models.TextChoices):
+        REPORT = "report", "Signalement"
+        REFUND = "refund", "Demande de remboursement"
+        DISPUTE = "dispute", "Litige"
+    class State(models.TextChoices):
+        OPEN = "open", "Nouveau"
+        REVIEW = "review", "En cours"
+        CLOSED = "closed", "Clôturé"
+    reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    requester = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="support_cases")
+    campaign = models.ForeignKey(Campaign,on_delete=models.PROTECT,related_name="support_cases")
+    payment = models.ForeignKey(Payment,on_delete=models.PROTECT,null=True,blank=True,related_name="support_cases")
+    kind = models.CharField(max_length=12,choices=Kind.choices)
+    state = models.CharField(max_length=12,choices=State.choices,default=State.OPEN)
+    description = models.TextField(max_length=2000)
+    resolution = models.CharField(max_length=500,blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=(Q(kind="report",payment__isnull=True)|Q(kind__in=["refund","dispute"],payment__isnull=False)),name="support_case_payment_kind"),
+            models.UniqueConstraint(fields=["requester","campaign","kind"],condition=Q(kind="report",state__in=["open","review"]),name="one_open_campaign_report"),
+            models.UniqueConstraint(fields=["payment","kind"],condition=Q(payment__isnull=False,state__in=["open","review"]),name="one_open_payment_case"),
+        ]

@@ -10,7 +10,7 @@ from .account_views import auth_required, parse, rate_limit
 from .personal_views import page_result
 from .models import User, Organization, Campaign, Payment, PaymentIntent, PlatformAudit
 
-PERMISSIONS={"users":"core.view_user","organizations":"core.view_organization","campaigns":"core.view_campaign","payments":"core.view_payment","sandbox":"core.view_paymentintent","audit":"core.view_platformaudit","categories":"core.view_campaigntype"}
+PERMISSIONS={"users":"core.view_user","organizations":"core.view_organization","campaigns":"core.view_campaign","payments":"core.view_payment","sandbox":"core.view_paymentintent","audit":"core.view_platformaudit","categories":"core.view_campaigntype","support":"core.view_supportcase"}
 
 def capabilities(user):
     if not user.is_authenticated or not user.is_active or not user.is_staff:

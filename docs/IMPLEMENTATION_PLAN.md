@@ -278,6 +278,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Catégories administrables (ajout, nom, activation ; slug stable, pas de suppression). Registre Payment distinct du sandbox, recherche exacte code 10 chiffres, filtres statut/devise, détail privé et export CSV borné à 5000 lignes, superuser uniquement, audit et neutralisation des formules. Rapprochement UAT depuis registre avec permission dédiée native ; aucun remboursement réel ni modification manuelle des montants.
 - 5 tests supplémentaires écrits, interfaces Next.js et documentation docs/backoffice-finance.md ; CI à vérifier. Gestion des litiges, notifications, KYC, recette externe et sécurité finale restent ouverts.
 
+## Tranche 20 — L08-C : assistance et notifications
+- CI tranche 19 réussie (48949974140), correctif frontend tranche 18 validé.
+- Signalements et dossiers remboursement/litige par compte vérifié, recherche du code 10 chiffres réservée au propriétaire ou staff habilité ; suivi administratif sans changement du paiement. Un dossier ouvert par type et cible ; clôture auditée.
+- Notifications internes privées et file SMTP durable/dédupliquée : bienvenue, publication/clôture/modération, suivi de dossier ; confirmations/objectif/nouvelle contribution via service préparé et commande explicite pour Payment confirmé (pas UAT). Envoi Resend par commande, aucun cron actif. SMTP accepté != livraison ; envoi ambigu non relancé automatiquement.
+- Interfaces et tests à poursuivre, recette réelle et support invité restent ouverts.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |

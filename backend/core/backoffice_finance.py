@@ -16,6 +16,7 @@ from .personal_views import page_result
 from .campaign_permissions import lock_campaign
 from .payment_reconciliation import reconcile,ReconcileError
 from .payment_intents import OPEN
+from .notification_service import campaign_event
 
 def fail(message,status=400):
     return JsonResponse({"detail":message},status=status)
@@ -70,6 +71,8 @@ def campaign_status(request,pk):
             c.status=desired
             c.save(update_fields=["status"])
             log(request,"campaign_suspended" if data["suspended"] else "campaign_restored","campaign",c.pk,data["reason"])
+            event=PlatformAudit.objects.filter(target_type="campaign",target_id=str(c.pk)).first()
+            campaign_event(c,f"platform:{event.pk}","Cagnotte suspendue" if data["suspended"] else "Cagnotte rétablie")
         return JsonResponse(campaign_row(c,request.user))
 
 class CategoryInput(serializers.Serializer):
