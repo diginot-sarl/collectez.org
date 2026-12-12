@@ -13,6 +13,7 @@ export DJANGO_DEBUG=1
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py migrate
+python manage.py seed_campaign_types
 python manage.py test
 python manage.py runserver 127.0.0.1:8000
 ```

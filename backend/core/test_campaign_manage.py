@@ -99,3 +99,8 @@ class CampaignManageTests(TestCase):
         c=self.create(status="published",owner=self.other.pk)
         self.assertEqual(c.status,"draft")
         self.assertEqual(c.owner,self.user)
+
+    def test_long_description_with_unicode(self):
+        description="Élan de solidarité. " * 600
+        c=self.create(description=description)
+        self.assertEqual(c.description,description)

@@ -201,8 +201,10 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - CI invitations L04-B réussie (48873112329).
 - Création personnelle/organisation, email vérifié, catégorie active, devise USD/CDF, objectif décimal, numéro +243 obligatoire à la publication. Slug stable unique. Brouillon privé, édition, galerie (ajout/suppression/ordre), aperçu, publication et clôture. Registre organisation paginé, liens personnels et CTA.
 - Verrou organisation avant cagnotte pour les mutations de campagne/galerie. Pas de changement de propriétaire ou statut par saisie libre. Aucune donnée de réception publique. Publication distincte de l'activation financière ; aucun paiement réel.
-- Commande idempotente seed_campaign_types à exécuter après migrations ; catégories administrables à compléter. 9 tests backend écrits, CI à vérifier.
+- Commande idempotente seed_campaign_types à exécuter après migrations ; catégories administrables à compléter. 10 tests backend écrits, CI à vérifier.
 - Édition après publication, audit, validation du bénéficiaire, remplacement atomique des images, stockage S3, statistiques et URL /@handle/slug restent ouverts.
+
+- Correctif : limite JSON spécifique à la création/édition (128 Kio), positions temporaires galerie compatibles smallint PostgreSQL. Description longue testée.
 
 ## Journal des livraisons
 
@@ -221,6 +223,9 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 | b0825c2 | Avatar et historiques privés | CI réussie (48859486944) |
 | 756f61b | Organisations, rôles, profils publics, logos | CI réussie (48860343252) |
+
+| 6e785b7 | Invitations Resend | CI réussie (48873112329) |
+| 6e6ee2e | Cycle de vie des cagnottes et galerie | CI à vérifier |
 
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.

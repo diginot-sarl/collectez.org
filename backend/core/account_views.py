@@ -42,9 +42,9 @@ def user_data(user):
 def response(request, status=200):
     return JsonResponse({"user": user_data(request.user), "csrf_token": get_token(request)}, status=status)
 
-def parse(request, cls):
+def parse(request, cls, max_bytes=8192):
     try:
-        if request.content_type != "application/json" or len(request.body) > 8192:
+        if request.content_type != "application/json" or len(request.body) > max_bytes:
             return None, JsonResponse({"detail": "Requête JSON invalide."}, status=400)
         data = json.loads(request.body)
         if not isinstance(data, dict):

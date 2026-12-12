@@ -65,7 +65,7 @@ def create(request):
     blocked=rate_limit(request,"campaign-create",15)
     if blocked is not None:
         return blocked
-    data,invalid=parse(request,CreateInput)
+    data,invalid=parse(request,CreateInput,max_bytes=128*1024)
     if invalid is not None:
         return invalid
     with transaction.atomic():
@@ -96,7 +96,7 @@ def manage(request,pk):
     denied=verified(request)
     if denied is not None:
         return denied
-    data,invalid=parse(request,DraftInput)
+    data,invalid=parse(request,DraftInput,max_bytes=128*1024)
     if invalid is not None:
         return invalid
     with transaction.atomic():
@@ -162,7 +162,7 @@ def reorder(request,pk):
             return error("La liste doit contenir chaque photo exactement une fois.")
         # Move to unused temporary positions before assigning final positions.
         used={m.position for m in rows.values()}|set(range(len(ids)))
-        temp=(i for i in range(65535,-1,-1) if i not in used)
+        temp=(i for i in range(32767,-1,-1) if i not in used)
         for key in ids:
             row=rows[key]
             row.position=next(temp)
