@@ -236,6 +236,9 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Webhook POST /api/v1/webhooks/epaylink/ : clé, HMAC du corps brut, fenêtre temporelle, taille, références, montant/devise, verrou DB, IDs transaction/paiement uniques, empreinte d'événement. Succès UAT uniquement, aucun Payment réel. Les observations non-success ne libèrent pas l'intent.
 - 9 nouveaux tests écrits ; CI à vérifier. Contrat basé sur spécification interne tirée des PDF v1.1. Headers, types d'identifiants et comportements à confirmer avec UAT réel.
 
+- Page /payment/[slug], montant seul, SDK UAT chargé sur demande, reprise des intentions ouvertes, clé conservée dans sessionStorage, polling local borné et rafraîchissement manuel. Navigation document vers paiement, Analytics exclu à l'entrée, frame-src UAT et no-referrer. Aucun callback ne confirme un paiement.
+- Prochaine étape : rapprochement, annulation, expiration, tests réels UAT et recette navigateur. CI frontend à vérifier.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -269,4 +272,4 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI tranche 13 puis SDK Checkout Modale et webhook signé en UAT ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI tranche 14 puis rapprochement, annulation et expiration UAT ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.

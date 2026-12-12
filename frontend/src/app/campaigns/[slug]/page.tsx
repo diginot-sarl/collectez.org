@@ -28,7 +28,7 @@ export default async function CampaignPage({params}:{params:Promise<{slug:string
  <div className="mt-6"><CampaignProgress collected={c.collected} goal={c.goal}/></div>
  <div className="mt-3 flex justify-between gap-3 text-sm"><span>{Math.round(pct)} % de l’objectif</span><span className="text-muted-foreground">{c.contributor_count} participant{c.contributor_count!==1?"s":""}</span></div>
  <p className="mt-3 text-sm text-muted-foreground">Restant : {money(String(remaining),c.currency)}</p>
- <Button disabled className="mt-6 w-full" size="lg">Contribuer</Button><p className="mt-2 text-xs text-muted-foreground">Les paiements seront disponibles après validation de l'intégration ePayLink.</p>
+ <Button asChild className="mt-6 w-full" size="lg"><a href={"/payment/"+encodeURIComponent(c.slug)}>Contribuer</a></Button><p className="mt-2 text-xs text-muted-foreground">Paiements de test réservés aux cagnottes UAT autorisées. Aucun encaissement réel.</p>
  <div className="mt-6 border-t border-border pt-5"><h2 className="mb-3 text-sm font-semibold">Mobilisez votre entourage</h2><CampaignShare title={c.title} path={"/campaigns/"+encodeURIComponent(c.slug)}/></div>
  </aside></div></main>
 }
