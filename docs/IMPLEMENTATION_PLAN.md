@@ -286,7 +286,7 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 ## Tranche 21 — L09-A : harmonisation graphique
 - CI tranche 20 réussie (48951259793).
-- Accueil éditorial, CTA double, cartes homogènes, états sans photo, ordre mobile galerie/contribution/contenu, navigation sticky et responsive, styles de backoffice, boutons/champs, contraste et impression. Aucun changement métier.
+- Accueil éditorial, CTA double, cartes homogènes, états sans photo, ordre mobile galerie/contribution/contenu, navigation sticky et responsive, styles de backoffice, boutons/champs, contraste et impression. Drawer natif partagé pour les principaux registres administratifs. Aucun changement métier.
 - Police système retenue provisoirement ; photographie hero autorisée et logo définitif non disponibles. Recette visuelle réelle et tests navigateur restent ouverts. CI à vérifier.
 
 ## Journal des livraisons
