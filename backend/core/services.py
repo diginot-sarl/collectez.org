@@ -2,12 +2,13 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 from .models import Campaign, OrganizationMembership, phone_validator
+from .campaign_permissions import lock_campaign
 
 @transaction.atomic
 def publish_campaign(campaign_id, actor):
     if not actor.is_authenticated or not actor.is_active:
         raise PermissionDenied
-    campaign = Campaign.objects.select_for_update().get(pk=campaign_id)
+    campaign = lock_campaign(campaign_id)
     if campaign.organization_id:
         allowed = OrganizationMembership.objects.filter(organization_id=campaign.organization_id, user=actor,
             role__in=["owner", "admin", "editor"]).exists()

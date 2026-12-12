@@ -1,7 +1,13 @@
 from django.contrib import admin
 from django.urls import path
-from core import views, media_views, account_views, email_views, personal_views, organization_views, invitation_views
+from core import views, media_views, account_views, email_views, personal_views, organization_views, invitation_views, campaign_manage
 urlpatterns = [
+    path("api/v1/manage/campaigns/", campaign_manage.create),
+    path("api/v1/manage/campaigns/<int:pk>/", campaign_manage.manage),
+    path("api/v1/manage/campaigns/<int:pk>/publish/", campaign_manage.transition, {"action":"publish"}),
+    path("api/v1/manage/campaigns/<int:pk>/close/", campaign_manage.transition, {"action":"close"}),
+    path("api/v1/manage/campaigns/<int:pk>/media/order/", campaign_manage.reorder),
+    path("api/v1/account/organizations/<int:pk>/campaigns/", campaign_manage.organization_campaigns),
     path("api/v1/account/organizations/<int:pk>/invitations/", invitation_views.invitations),
     path("api/v1/account/organizations/<int:pk>/invitations/<int:invitation_id>/", invitation_views.revoke),
     path("api/v1/account/invitations/accept/", invitation_views.accept),

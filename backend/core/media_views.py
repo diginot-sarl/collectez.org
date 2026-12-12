@@ -12,16 +12,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from .models import Campaign, CampaignMedia, OrganizationMembership
 from .image_processing import optimize_image
+from .campaign_permissions import can_edit, lock_campaign
 
 MAX_GALLERY = 12
-
-def can_edit(campaign, user):
-    if not user.is_authenticated or not user.is_active:
-        return False
-    if campaign.organization_id:
-        return OrganizationMembership.objects.filter(organization_id=campaign.organization_id,
-            user=user, role__in=["owner", "admin", "editor"]).exists()
-    return campaign.owner_id == user.pk
 
 def describe_media(media):
     return {"id": str(media.pk), "caption": media.caption, "position": media.position,
@@ -57,7 +50,7 @@ class GalleryManage(APIView):
         saved = []
         try:
             with transaction.atomic():
-                campaign = get_object_or_404(Campaign.objects.select_for_update(), pk=pk)
+                campaign = lock_campaign(pk)
                 if not can_edit(campaign, request.user):
                     raise Http404
                 if campaign.status != Campaign.Status.DRAFT or campaign.media.count() >= MAX_GALLERY:
@@ -83,7 +76,7 @@ class GalleryItem(APIView):
 
     @transaction.atomic
     def delete(self, request, pk, media_id):
-        campaign = get_object_or_404(Campaign.objects.select_for_update(), pk=pk)
+        campaign = lock_campaign(pk)
         if not can_edit(campaign, request.user):
             raise Http404
         if campaign.status != Campaign.Status.DRAFT:

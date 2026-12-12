@@ -197,6 +197,13 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Interface paginée et route /accept-invitation. États en attente, acceptée, expirée, révoquée ; erreur SMTP distincte du statut d'invitation. Renvoi après 60 secondes. Les changements de rôle et retraits invalident les invitations de l'émetteur. Aucun changement de rôle implicite.
 - 10 tests backend ajoutés ; CI à vérifier. Transfert de propriété, audit, SMTP réel, rate limiting distribué et tests navigateur ouverts.
 
+## Tranche L05-A — Création et publication
+- CI invitations L04-B réussie (48873112329).
+- Création personnelle/organisation, email vérifié, catégorie active, devise USD/CDF, objectif décimal, numéro +243 obligatoire à la publication. Slug stable unique. Brouillon privé, édition, galerie (ajout/suppression/ordre), aperçu, publication et clôture. Registre organisation paginé, liens personnels et CTA.
+- Verrou organisation avant cagnotte pour les mutations de campagne/galerie. Pas de changement de propriétaire ou statut par saisie libre. Aucune donnée de réception publique. Publication distincte de l'activation financière ; aucun paiement réel.
+- Commande idempotente seed_campaign_types à exécuter après migrations ; catégories administrables à compléter. 9 tests backend écrits, CI à vérifier.
+- Édition après publication, audit, validation du bénéficiaire, remplacement atomique des images, stockage S3, statistiques et URL /@handle/slug restent ouverts.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -221,4 +228,4 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI L04-B puis gestion des cagnottes L05. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI L05-A puis finaliser cycle de vie, audit et prérequis ePayLink. Verrouillage des dépendances et identité graphique restent ouverts.

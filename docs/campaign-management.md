@@ -1,0 +1,4 @@
+# Gestion des cagnottes L05-A
+Après migrate, exécuter python manage.py seed_campaign_types pour créer les catégories initiales sans écraser les catégories existantes.
+Création personnelle ou organisation : email vérifié, membre owner/admin/editor pour organisation. POST /api/v1/manage/campaigns/ ; GET/POST /{id}/ ; POST /{id}/publish/ et /close/ ; POST /{id}/media/order/ avec ids UUID dans l'ordre. Session, CSRF et contrôle serveur. URL stable, numéro privé et requis à publication. Galerie et édition limitées aux brouillons ; première photo couverture. Clôture retire la cagnotte du catalogue et de la page publique selon comportement actuel.
+Frontend /my-account/campaigns/new et /my-account/campaigns/{id}, registre organisation dans son espace. Aucun encaissement activé. Les catégories doivent être initialisées ; audit, modifications après publication, validation bénéficiaire, stockage S3 et paiement restent à faire.
