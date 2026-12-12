@@ -10,7 +10,7 @@ from .account_views import auth_required, parse, rate_limit
 from .personal_views import page_result
 from .models import User, Organization, Campaign, Payment, PaymentIntent, PlatformAudit
 
-PERMISSIONS={"users":"core.view_user","organizations":"core.view_organization","campaigns":"core.view_campaign","payments":"core.view_payment","sandbox":"core.view_paymentintent","audit":"core.view_platformaudit"}
+PERMISSIONS={"users":"core.view_user","organizations":"core.view_organization","campaigns":"core.view_campaign","payments":"core.view_payment","sandbox":"core.view_paymentintent","audit":"core.view_platformaudit","categories":"core.view_campaigntype"}
 
 def capabilities(user):
     if not user.is_authenticated or not user.is_active or not user.is_staff:
@@ -58,7 +58,7 @@ def dashboard(request):
         data["campaigns"]={"total":Campaign.objects.exclude(status=Campaign.Status.DISCARDED).count(),
             "published":Campaign.objects.filter(status=Campaign.Status.PUBLISHED).count(),
             "draft":Campaign.objects.filter(status=Campaign.Status.DRAFT).count(),
-            "closed":Campaign.objects.filter(status=Campaign.Status.CLOSED).count()}
+            "closed":Campaign.objects.filter(status=Campaign.Status.CLOSED).count(),"suspended":Campaign.objects.filter(status=Campaign.Status.SUSPENDED).count()}
     if "payments" in allowed:
         payments=Payment.objects.filter(status=Payment.Status.CONFIRMED,currency=F("contributor__campaign__currency"))
         data["payments"]={"confirmed":payments.count(),"currencies":[{"currency":currency,"amount":format(payments.filter(currency=currency).aggregate(total=Sum("amount"))["total"] or 0,".2f")} for currency in ("USD","CDF")]}

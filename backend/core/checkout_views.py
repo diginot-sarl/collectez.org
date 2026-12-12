@@ -10,6 +10,7 @@ from django.views.decorators.http import require_http_methods,require_GET,requir
 from rest_framework import serializers
 from .account_views import parse,rate_limit
 from .models import Campaign,PaymentIntent
+from .campaign_permissions import lock_campaign
 from .payment_reconciliation import reconcile,ReconcileError
 from .payment_intents import checkout_config,donor_scope,reserve,create_remote,IntentConflict,CheckoutDisabled,OPEN
 
@@ -85,14 +86,18 @@ def status(request,reference):
 @require_POST
 def launch(request,reference):
     scope=donor_scope(request)
+    base=PaymentIntent.objects.filter(reference=reference,scope=scope or "").first()
+    if not base:
+        return JsonResponse({"detail":"Tentative introuvable."},status=404)
     with transaction.atomic():
+        campaign=lock_campaign(base.campaign_id)
         row=PaymentIntent.objects.select_for_update().filter(reference=reference,scope=scope or "").first()
         if not row:
             return JsonResponse({"detail":"Tentative introuvable."},status=404)
         if row.state!=PaymentIntent.State.READY or not row.checkout_url:
             return JsonResponse({"detail":"Modale déjà ouverte ou indisponible. Vérifiez le statut."},status=409)
         try:
-            checkout_config(row.campaign)
+            checkout_config(campaign)
         except CheckoutDisabled:
             return disabled()
         url=row.checkout_url

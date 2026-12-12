@@ -6,7 +6,7 @@ import {personalRequest} from "@/lib/account-client";
 type Campaign={id:number;title:string;slug:string;status:string;goal:string;currency:string;created_at:string};
 type Contribution={reference:string;contribution_code:string;campaign_title:string;campaign_slug:string;campaign_public:boolean;amount:string;currency:string;status:string;created_at:string};
 type Page={results:(Campaign|Contribution)[];page:number;pages:number;count:number};
-const labels:Record<string,string>={draft:"Brouillon",published:"Publiée",closed:"Clôturée",pending:"En attente",confirmed:"Confirmé",failed:"Échoué",refunded:"Remboursé"};
+const labels:Record<string,string>={draft:"Brouillon",published:"Publiée",closed:"Clôturée",suspended:"Suspendue",pending:"En attente",confirmed:"Confirmé",failed:"Échoué",refunded:"Remboursé"};
 function amount(value:string,currency:string){return new Intl.NumberFormat("fr-CD",{style:"currency",currency}).format(Number(value))}
 function History({kind}:{kind:"campaigns"|"contributions"}){
  const [page,setPage]=useState(1);

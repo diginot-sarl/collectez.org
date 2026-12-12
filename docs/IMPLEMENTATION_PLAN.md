@@ -272,6 +272,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Suspension/réactivation des comptes ordinaires avec motif, protection des comptes staff et du compte courant, CSRF, transaction et invalidation des anciennes sessions par version de hash. Aucune suppression ou attribution de privilèges. Les cagnottes ne sont pas automatiquement suspendues. 
 - 10 tests backend ajoutés ; CI à vérifier. Documentation docs/backoffice.md. Prochain chantier : cagnottes, catégories et transactions (recherche code à 10 chiffres), modération, exports et notifications.
 
+## Tranche 19 — L08-B : registres financiers et modération
+- Correction du variant Button sm manquant (CI tranche 18 frontend en échec).
+- Registre cagnottes, suspension/rétablissement d'une cagnotte publiée avec motif et audit ; statut suspended exclu des API publiques et du checkout. Lancement verrouillé avec la campagne ; URL déjà émise non révocable localement, rapprochement toujours possible.
+- Catégories administrables (ajout, nom, activation ; slug stable, pas de suppression). Registre Payment distinct du sandbox, recherche exacte code 10 chiffres, filtres statut/devise, détail privé et export CSV borné à 5000 lignes, superuser uniquement, audit et neutralisation des formules. Rapprochement UAT depuis registre avec permission dédiée native ; aucun remboursement réel ni modification manuelle des montants.
+- Tests/CI à vérifier ; gestion des litiges, notifications, KYC, recette externe et sécurité finale restent ouverts.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
