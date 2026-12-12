@@ -111,7 +111,8 @@ jobs:
               curl -fsS http://127.0.0.1:3000/ >/dev/null
               curl -fsS http://127.0.0.1:3000/login >/dev/null
               curl -fsS http://127.0.0.1:3000/signup >/dev/null
-              python ../backend/scripts/smoke_auth.py
+              python ../backend/scripts/smoke_auth.py || exit 1
+              COLLECTEZ_LOAD_SMOKE=1 python ../backend/scripts/load_smoke.py || exit 1
               exit 0
             fi
             sleep 1
@@ -150,6 +151,21 @@ jobs:
           docker compose exec -T gateway wget -qO- --header='Host: localhost' http://127.0.0.1:8080/campaigns >/dev/null
           docker compose exec -T gateway wget -qO- http://127.0.0.1:8080/robots.txt | grep -F 'Disallow: /'
           docker compose exec -T backend python manage.py check
+      - name: Verify backup restoration on disposable database
+        run: |
+          umask 077
+          dump="$(mktemp)"
+          trap 'rm -f "$dump"' EXIT
+          docker compose exec -T db pg_dump -U collectez -d collectez -Fc > "$dump"
+          docker compose exec -T db createdb -U collectez collectez_restore_ci
+          docker compose exec -T db pg_restore -U collectez -d collectez_restore_ci --exit-on-error --no-owner --no-privileges < "$dump"
+          for table in django_migrations core_campaigntype; do
+            original=$(docker compose exec -T db psql -U collectez -d collectez -At -c "SELECT count(*) FROM $table")
+            restored=$(docker compose exec -T db psql -U collectez -d collectez_restore_ci -At -c "SELECT count(*) FROM $table")
+            test "$original" -gt 0
+            test "$original" = "$restored"
+          done
+          docker compose exec -T db dropdb -U collectez collectez_restore_ci
       - name: Inspect logs on failure
         if: failure()
         run: docker compose ps -a && docker compose logs --tail 100

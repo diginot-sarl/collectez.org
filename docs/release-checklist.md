@@ -13,7 +13,9 @@
 ## Avant recette externe / ouverture
 - [ ] Préproduction Dokploy privée et HTTPS, secrets séparés, sauvegarde et restauration testées.
 - [ ] Contabo bucket privé et tenant ID, Resend DNS et livraison, ePayLink UAT et scénarios de rapprochement vérifiés.
-- [ ] MFA staff, rate limiting ingress, vérification des IP fiables, test de charge et contrôle des logs.
+- [ ] MFA staff, rate limiting ingress, vérification des IP fiables, test de charge sur préproduction et contrôle des logs.
 - [ ] Contrat ePayLink multi-bénéficiaires, frais, reversements, KYC et remboursements validés avant tout encaissement.
 - [ ] Identité visuelle, mentions légales, contact, conservation et assistance invités validés. Analytics et indexation désactivés par défaut.
 Aucune clé externe, aucun domaine et aucun VPS ne sont configurés par cette livraison. Aucun tag RC ne sera créé tant que les critères techniques bloquants ne sont pas satisfaits. La recette n'est pas la mise en production.
+
+Contrôles supplémentaires préparés : charge légère locale (60 GET, concurrence 5, latences p95) et restauration PostgreSQL dans une base CI distincte. Exécution à vérifier. Ces contrôles ne valent pas recette de charge ni restauration complète sur Dokploy.

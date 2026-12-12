@@ -320,6 +320,8 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - CI 48954694850 complète réussie, 4/4 scénarios Chromium. Audits alors consultatifs.
 - Rapports de cette CI : Pillow 12.3.0, 42 signalements avec version correctrice 13.0.0 ; npm, 4 signalements élevés avec Firebase 13.5.0 proposé. Mise à jour Pillow 13.0.0 et Firebase 13.5.0 ; audits bloquants dès cette livraison. Retest requis, lock npm à récupérer après résolution corrigée.
 
+- Stabilisation : contrôle de charge légère locale (60 GET, concurrence 5, p95 par route), dump/restauration PostgreSQL dans base CI distincte, comparaison des migrations et catégories. Corrections du smoke intégration pour ne pas masquer un échec auth ou charge. Exécution CI à vérifier ; recette VPS et médias à poursuivre.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
