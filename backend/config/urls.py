@@ -6,6 +6,8 @@ urlpatterns = [
     path("api/v1/checkout/<slug:slug>/", checkout_views.checkout),
     path("api/v1/payment-intents/<uuid:reference>/", checkout_views.status),
     path("api/v1/payment-intents/<uuid:reference>/launch/", checkout_views.launch),
+    path("api/v1/payment-intents/<uuid:reference>/reconcile/", checkout_views.reconcile_intent, {"action":"check"}),
+    path("api/v1/payment-intents/<uuid:reference>/cancel/", checkout_views.reconcile_intent, {"action":"cancel"}),
     path("api/v1/manage/campaigns/<int:pk>/editorial/", campaign_reporting.editorial),
     path("api/v1/manage/campaigns/<int:pk>/audit/", campaign_reporting.audit),
     path("api/v1/manage/campaigns/<int:pk>/statistics/", campaign_reporting.statistics),

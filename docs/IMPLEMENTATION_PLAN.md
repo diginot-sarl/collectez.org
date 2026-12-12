@@ -241,6 +241,11 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 - Protection du lancement : endpoint POST /payment-intents/{reference}/launch/ à usage unique, READY -> UNCERTAIN, URL effacée et non retournée par bootstrap/statut/création. Deux tests supplémentaires écrits (11 au total pour tranche 14). Le rapprochement débloquera les tentatives non payées après contrôle prestataire.
 
+## Tranche 15 — L06-D : rapprochement UAT
+- CI tranche 14 réussie (48923746487), 115 tests.
+- Vérification GET signée, rapprochement manuel par compte/session ou commande opérateur, annulation unique et vérification ultérieure, registre Django Admin lecture seule, historique technique. Cooldown 30 s et aucun retry automatique. Nouvelle tentative uniquement après état terminal vérifié. Statuts terminaux candidats derrière flag désactivé jusqu'à validation UAT ; remboursement non implémenté.
+- Commande bornée pour ordonnanceur externe, récupération d'identifiant par référence avec preuve GET. Aucun job planifié, aucun appel réel. Tests automatisés et recette UAT à vérifier. Production toujours bloquée.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -268,10 +273,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 | 6907773 | Payment Intents et idempotence UAT | CI réussie (48922850155) |
 
+| 038855d à 5a2fe1a | Checkout Modale et webhook | CI réussie (48923746487) |
+
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.
 - Choix Django recommandé et amorcé ; validation utilisateur définitive attendue.
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI tranche 14 puis rapprochement, annulation et expiration UAT ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI tranche 15, poursuivre contributions/messages L07 ; recette ePayLink UAT externe requise ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.

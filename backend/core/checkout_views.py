@@ -10,6 +10,7 @@ from django.views.decorators.http import require_http_methods,require_GET,requir
 from rest_framework import serializers
 from .account_views import parse,rate_limit
 from .models import Campaign,PaymentIntent
+from .payment_reconciliation import reconcile,ReconcileError
 from .payment_intents import checkout_config,donor_scope,reserve,create_remote,IntentConflict,CheckoutDisabled,OPEN
 
 class ContributionInput(serializers.Serializer):
@@ -20,7 +21,7 @@ def disabled():
 
 def describe(intent):
     data={"reference":str(intent.reference),"amount":str(intent.amount),"currency":intent.currency,
-        "state":intent.state,"environment":"uat"}
+        "state":intent.state,"environment":"uat","can_reconcile":bool(intent.provider_intent_id and intent.state in OPEN),"can_cancel":bool(intent.provider_intent_id and intent.state in OPEN and not intent.cancellation_requested_at)}
     return data
 
 @never_cache
@@ -101,3 +102,20 @@ def launch(request,reference):
         row.checkout_url=""
         row.save(update_fields=["state","checkout_url","updated_at"])
         return JsonResponse({**describe(row),"checkout_url":url})
+
+@never_cache
+@csrf_protect
+@require_POST
+def reconcile_intent(request,reference,action):
+    scope=donor_scope(request)
+    row=PaymentIntent.objects.filter(reference=reference,scope=scope or "").first()
+    if not row:
+        return JsonResponse({"detail":"Tentative introuvable."},status=404)
+    blocked=rate_limit(request,"uat-reconcile",30)
+    if blocked is not None:
+        return blocked
+    try:
+        row=reconcile(row.pk,action)
+    except ReconcileError as exc:
+        return JsonResponse({"detail":str(exc)},status=409)
+    return JsonResponse(describe(row))

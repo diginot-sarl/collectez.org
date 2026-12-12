@@ -116,6 +116,9 @@ class Payment(models.Model):
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     created_at = models.DateTimeField(auto_now_add=True)
     confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_checked_at = models.DateTimeField(null=True, blank=True)
+    cancellation_requested_at = models.DateTimeField(null=True, blank=True)
+    provider_status = models.CharField(max_length=40, blank=True, editable=False)
     class Meta:
         constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="positive_payment_amount")]
 
@@ -160,6 +163,9 @@ class PaymentIntent(models.Model):
         UNCERTAIN = "uncertain", "Rapprochement requis"
         REJECTED = "rejected", "Création refusée"
         SUCCEEDED = "succeeded", "Paiement de test confirmé"
+        FAILED = "failed", "Échec vérifié"
+        CANCELLED = "cancelled", "Annulation vérifiée"
+        EXPIRED = "expired", "Expiration vérifiée"
     reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     idempotency_key = models.UUIDField(unique=True, editable=False)
     scope = models.CharField(max_length=80, editable=False)
@@ -189,3 +195,9 @@ class PaymentWebhookEvent(models.Model):
     body_digest = models.CharField(max_length=64, unique=True, editable=False)
     provider_status = models.CharField(max_length=40)
     received_at = models.DateTimeField(auto_now_add=True)
+
+class PaymentReconciliation(models.Model):
+    intent = models.ForeignKey(PaymentIntent, on_delete=models.PROTECT, related_name="reconciliations")
+    action = models.CharField(max_length=16)
+    outcome = models.CharField(max_length=40)
+    created_at = models.DateTimeField(auto_now_add=True)
