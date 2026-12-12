@@ -151,3 +151,31 @@ class CampaignAudit(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     class Meta:
         ordering = ["-created_at", "-pk"]
+
+class PaymentIntent(models.Model):
+    """Sandbox intent reservation; never counted as a confirmed contribution."""
+    class State(models.TextChoices):
+        CREATING = "creating", "Création en cours"
+        READY = "ready", "Checkout disponible"
+        UNCERTAIN = "uncertain", "Rapprochement requis"
+        REJECTED = "rejected", "Création refusée"
+    reference = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    idempotency_key = models.UUIDField(unique=True, editable=False)
+    scope = models.CharField(max_length=80, editable=False)
+    campaign = models.ForeignKey(Campaign, on_delete=models.PROTECT, related_name="payment_intents")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    amount = models.DecimalField(max_digits=14, decimal_places=2, validators=[MinValueValidator(1)])
+    currency = models.CharField(max_length=3, choices=Campaign.Currency.choices)
+    intended_reception_phone = models.CharField(max_length=13, editable=False)
+    environment = models.CharField(max_length=12, default="uat", editable=False)
+    state = models.CharField(max_length=12, choices=State.choices, default=State.CREATING)
+    provider_intent_id = models.CharField(max_length=160, unique=True, null=True, blank=True, editable=False)
+    checkout_url = models.TextField(blank=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gte=1), name="intent_minimum_amount"),
+            models.CheckConstraint(condition=Q(environment="uat"), name="intent_uat_only"),
+            models.UniqueConstraint(fields=["scope","campaign"], condition=Q(state__in=["creating","ready","uncertain"]), name="one_open_intent_per_scope_campaign"),
+        ]

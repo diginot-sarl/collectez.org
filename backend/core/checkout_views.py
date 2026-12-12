@@ -1,0 +1,85 @@
+"""Session-scoped UAT checkout API. No browser callback can confirm a payment."""
+import uuid
+from decimal import Decimal
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_http_methods,require_GET
+from rest_framework import serializers
+from .account_views import parse,rate_limit
+from .models import Campaign,PaymentIntent
+from .payment_intents import checkout_config,donor_scope,reserve,create_remote,IntentConflict,CheckoutDisabled
+
+class ContributionInput(serializers.Serializer):
+    amount=serializers.DecimalField(max_digits=14,decimal_places=2,min_value=Decimal("1.00"))
+
+def disabled():
+    return JsonResponse({"detail":"Checkout de test indisponible."},status=503)
+
+def describe(intent):
+    data={"reference":str(intent.reference),"amount":str(intent.amount),"currency":intent.currency,
+        "state":intent.state,"environment":"uat"}
+    # A previously issued URL cannot be revoked locally. Do not re-expose it
+    # when the campaign is closed or disabled. Expiry/cancel handled in later tranche.
+    if intent.state==PaymentIntent.State.READY:
+        try:
+            checkout_config(intent.campaign)
+        except CheckoutDisabled:
+            pass
+        else:
+            data["checkout_url"]=intent.checkout_url
+    return data
+
+@never_cache
+@csrf_protect
+@require_http_methods(["GET","POST"])
+def checkout(request,slug):
+    campaign=get_object_or_404(Campaign,slug=slug,status=Campaign.Status.PUBLISHED)
+    try:
+        checkout_config(campaign)
+    except CheckoutDisabled:
+        return disabled()
+    if request.method=="GET":
+        if not request.user.is_authenticated and not donor_scope(request):
+            request.session.create()
+        return JsonResponse({"environment":"uat","currency":campaign.currency,"minimum_amount":"1.00"})
+    scope=donor_scope(request)
+    if not scope:
+        return JsonResponse({"detail":"Initialisez d'abord votre session de contribution."},status=409)
+    raw_key=request.headers.get("Idempotency-Key","")
+    try:
+        key=uuid.UUID(raw_key)
+        if key.version!=4 or str(key)!=raw_key:
+            raise ValueError
+    except (ValueError,AttributeError):
+        return JsonResponse({"detail":"Clé d'idempotence UUID v4 requise."},status=400)
+    data,error=parse(request,ContributionInput)
+    if error is not None:
+        return error
+    blocked=rate_limit(request,"uat-checkout",30)
+    if blocked is not None:
+        return blocked
+    try:
+        intent,fresh,config=reserve(campaign,scope,request.user if request.user.is_authenticated else None,key,data["amount"])
+    except IntentConflict:
+        return JsonResponse({"detail":"Une tentative existe déjà ou la clé ne correspond pas à cette demande. Ne relancez pas le paiement."},status=409)
+    except CheckoutDisabled:
+        return disabled()
+    if fresh:
+        intent=create_remote(intent,config)
+    status=201 if fresh and intent.state==PaymentIntent.State.READY else 200
+    if intent.state in (PaymentIntent.State.CREATING,PaymentIntent.State.UNCERTAIN):
+        status=202
+    elif intent.state==PaymentIntent.State.REJECTED:
+        status=502
+    return JsonResponse(describe(intent),status=status)
+
+@never_cache
+@require_GET
+def status(request,reference):
+    scope=donor_scope(request)
+    intent=PaymentIntent.objects.select_related("campaign").filter(reference=reference,scope=scope or "").first()
+    if not intent:
+        return JsonResponse({"detail":"Tentative introuvable."},status=404)
+    return JsonResponse(describe(intent))

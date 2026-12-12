@@ -225,6 +225,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - 7 tests unitaires avec transport simulé. Aucun appel réel ni route d'encaissement exposée. Annulation/consultation préparées, statuts et réponses à confirmer UAT. Le contrat bénéficiaire, idempotence locale, webhook, UI modale et rapprochement restent ouverts.
 - Contabo : commit 2e14d42, CI lancée (48921833088), recette réelle non exécutée.
 
+## Tranche 13 — L06-B : persistance et idempotence UAT
+- CI fc081bc réussie (48921988172), 92 tests précédents.
+- PaymentIntent UAT isolé de Payment/Contributor, réservation atomique avant appel distant, clé UUID unique, portée compte/session, une tentative ouverte par campagne et portée, instantané montant/devise/destination envisagée. Rejeu local sans nouvel appel, état incertain bloquant. Activation UAT explicite avec allowlist de campagnes ; production interdite.
+- API bootstrap/POST checkout et GET statut local, session et CSRF, URL UAT uniquement si campagne encore ouverte ; aucune confirmation financière. 12 tests écrits, CI à vérifier.
+- Webhook, rapprochement, états terminaux, SDK et recette réelle restent ouverts. Le numéro de réception n'est pas envoyé et ne valide pas le bénéficiaire. Documentation docs/payment-intents.md.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -248,10 +254,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 | 6eafbbe | Édition, audit et statistiques | CI réussie (48921198812) |
 
+| 2e14d42 à fc081bc | Contabo et client ePayLink UAT | CI réussie (48921988172) |
+
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.
 - Choix Django recommandé et amorcé ; validation utilisateur définitive attendue.
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI Contabo, préparer client ePayLink en UAT sans réception réelle tant que le contrat bénéficiaire n'est pas confirmé. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI tranche 13 puis SDK Checkout Modale et webhook signé en UAT ; aucun encaissement réel avant validation contractuelle. Verrouillage des dépendances et identité graphique restent ouverts.

@@ -33,3 +33,6 @@ Page consultée le 11 décembre 2026 : https://www.cotizup.com/@asso-villages-af
 
 ## L06-A — Implémentation préparatoire
 backend/core/epaylink.py : client UAT opt-in, aucune route de paiement, HMAC et vérification temporelle, URL checkout UAT stricte, absence de redirections et de retry automatique. EPAYLINK_ENV=uat, EPAYLINK_UAT_ENABLED=0 par défaut, EPAYLINK_KEY_ID, EPAYLINK_SECRET_KEY, EPAYLINK_WEBHOOK_URL et EPAYLINK_CALLBACK_URL réservées au backend. Annulation et consultation préparées, réponses à vérifier en UAT. Aucun appel réel effectué ; la création d'intent ne sera connectée à l'application qu'après clarification des destinations et implémentation de la persistance/idempotence. Le webhook et le SDK modal restent à implémenter.
+
+## L06-B — Tranche 13
+Réservation PaymentIntent UAT isolée, API checkout avec idempotence et état local. Voir docs/payment-intents.md. Le flag UAT et la liste de slugs sandbox sont obligatoires pour créer un intent. Aucun montant UAT dans les agrégats de contributions. Webhook, rapprochement, confirmation et SDK à poursuivre.
