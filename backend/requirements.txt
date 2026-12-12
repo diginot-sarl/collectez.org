@@ -2,3 +2,5 @@ Django>=5.2,<5.3
 djangorestframework>=3.16,<4
 psycopg[binary]>=3.2,<4
 Pillow>=11.3,<13
+django-storages[s3]>=1.14.6,<2
+boto3>=1.36,<2

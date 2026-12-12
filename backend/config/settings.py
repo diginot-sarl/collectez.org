@@ -1,4 +1,5 @@
 import os
+from .storage_config import media_storage_config
 from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = os.getenv("DJANGO_DEBUG") == "1"
@@ -60,8 +61,9 @@ REST_FRAMEWORK = {"DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsA
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination", "PAGE_SIZE": 24}
 
 # Private storage: do not expose MEDIA_ROOT via a public static route.
-MEDIA_ROOT = Path(os.getenv("DJANGO_MEDIA_ROOT", str(BASE_DIR / "media")))
+MEDIA_ROOT = Path(os.getenv("DJANGO_MEDIA_ROOT") or str(BASE_DIR / "media"))
 FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+STORAGES = media_storage_config(os.environ, DEBUG)
 
 # Email: console only in local development unless explicitly opting into Resend.
 EMAIL_BACKEND = ("django.core.mail.backends.console.EmailBackend"

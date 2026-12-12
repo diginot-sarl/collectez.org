@@ -214,6 +214,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Catégories administrables dans Django Admin (permissions natives). 7 nouveaux tests ; CI à vérifier.
 - Vérification du bénéficiaire ePayLink, transfert de propriété, remplacement atomique des photos, URL @handle, audit transverse et stockage S3 restent ouverts.
 
+## Tranche L05-C/L11 — Contabo Object Storage
+- CI L05-B réussie (48921198812), 80 tests backend, build et intégration.
+- Décision utilisateur : Contabo Object Storage pour S3. Variables dédiées dont CONTABO_S3_TENANT_ID obligatoire ; backend privé django-storages/boto3, signature v4 et path-style. Développement/CI local, production Contabo par défaut. Les endpoints Django continuent de contrôler les accès aux médias.
+- 5 tests de configuration écrits et commande de diagnostic live volontaire (écriture/lecture, refus anonyme URL qualifiée, suppression). CI à vérifier ; credentials et bucket réels absents, aucun accès live.
+- Migration des objets locaux, politiques de bucket, tenant/région exacts et recette réelle à réaliser avant déploiement. Prochaine priorité ePayLink UAT.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -235,10 +241,12 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 | 6e785b7 | Invitations Resend | CI réussie (48873112329) |
 | 6e6ee2e à a8825ee | Cycle de vie des cagnottes et galerie | CI réussie (48920692448) |
 
+| 6eafbbe | Édition, audit et statistiques | CI réussie (48921198812) |
+
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.
 - Choix Django recommandé et amorcé ; validation utilisateur définitive attendue.
 - USD/CDF et RDC documentés par ePayLink ; activation effective des moyens de paiement, règles de contrôle du numéro de réception et des bénéficiaires, frais et rôles à confirmer.
 - Les photos finales, le logo et la police définitive ne sont pas encore intégrés.
 - Socle cb1c4c9 : CI verte (SQLite, PostgreSQL, build, typecheck et smoke-test API), run 48852498498. Catalogue d095496 : CI réussie (48853084141). Galerie/WebP et interface publique : CI réussie (48857014576). Authentification L03-A : CI réussie (48858127559) ; L03-B Resend : CI à vérifier. Aucun déploiement ni paiement réel validé.
-- Prochaine action : valider CI L05-B, préparer client ePayLink en UAT sans réception réelle tant que le contrat bénéficiaire n'est pas confirmé. Verrouillage des dépendances et identité graphique restent ouverts.
+- Prochaine action : valider CI Contabo, préparer client ePayLink en UAT sans réception réelle tant que le contrat bénéficiaire n'est pas confirmé. Verrouillage des dépendances et identité graphique restent ouverts.

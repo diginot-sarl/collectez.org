@@ -24,3 +24,5 @@ Initialisation du dépôt. Ne pas utiliser pour des transactions réelles avant 
 [Démarrage local et vérifications](docs/local-development.md)
 
 Emails transactionnels : Resend SMTP. [Configuration et sécurité des comptes](docs/authentication.md).
+
+Stockage des médias en production : [Contabo Object Storage](docs/contabo-storage.md) (tenant ID obligatoire, bucket privé).

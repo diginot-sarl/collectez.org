@@ -8,3 +8,5 @@
 - Interface de gestion, avatars, logos, actualités, réorganisation et optimisation des illustrations statiques restent à développer.
 
 Les variantes de même largeur réelle (portraits très étroits) sont dédupliquées en gardant la plus haute. Les URLs et descripteurs srcset restent uniques.
+
+Choix de production : Contabo Object Storage (voir contabo-storage.md). Le backend est configuré, recette réelle et migration de fichiers encore à effectuer.
