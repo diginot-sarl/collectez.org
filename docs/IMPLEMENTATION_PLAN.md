@@ -239,6 +239,8 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - Page /payment/[slug], montant seul, SDK UAT chargé sur demande, reprise des intentions ouvertes, clé conservée dans sessionStorage, polling local borné et rafraîchissement manuel. Navigation document vers paiement, Analytics exclu à l'entrée, frame-src UAT et no-referrer. Aucun callback ne confirme un paiement.
 - Prochaine étape : rapprochement, annulation, expiration, tests réels UAT et recette navigateur. CI frontend à vérifier.
 
+- Protection du lancement : endpoint POST /payment-intents/{reference}/launch/ à usage unique, READY -> UNCERTAIN, URL effacée et non retournée par bootstrap/statut/création. Deux tests supplémentaires écrits (11 au total pour tranche 14). Le rapprochement débloquera les tentatives non payées après contrôle prestataire.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |

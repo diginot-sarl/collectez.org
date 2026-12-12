@@ -65,12 +65,17 @@ export function CheckoutForm({slug,currency}:{slug:string;currency:string}){
   if(current===generation.current)setNotice("Confirmation non reçue. Actualisez le statut avant toute nouvelle tentative.");
  }
  async function openModal(row:Intent){
-  if(modalOpen.current||!safeCheckout(row.checkout_url)||row.state!=="ready")return;
+  if(modalOpen.current||row.state!=="ready")return;
   modalOpen.current=true;
   try{
    const modal=await sdk();
+   const session=await getSession();
+   const launched=await api<Intent>("payment-intents/"+row.reference+"/launch",{method:"POST",headers:{"X-CSRFToken":session.csrf_token}});
+   if(!safeCheckout(launched.checkout_url))throw new Error("URL de paiement invalide.");
+   const checkoutUrl=launched.checkout_url!;
+   setIntent({...launched,checkout_url:undefined});
    function callback(){modalOpen.current=false;setNotice("Vérification auprès du serveur. Le résultat de la modale ne confirme pas le paiement.");void poll(row.reference)}
-   modal.open({checkoutUrl:row.checkout_url!,onSuccess:callback,onCancel:callback,onError:callback});
+   modal.open({checkoutUrl,onSuccess:callback,onCancel:callback,onError:callback});
   }catch(e){modalOpen.current=false;setError(e instanceof Error?e.message:"Impossible d’ouvrir la modale.")}
  }
  async function submit(e:FormEvent<HTMLFormElement>){
@@ -82,17 +87,17 @@ export function CheckoutForm({slug,currency}:{slug:string;currency:string}){
    const session=await getSession();
    const r=await api<Intent>("checkout/"+encodeURIComponent(slug),{method:"POST",headers:{"Content-Type":"application/json","X-CSRFToken":session.csrf_token,"Idempotency-Key":a.key},body:JSON.stringify({amount:a.amount})});
    saveAttempt({...a,reference:r.reference});setIntent(r);
-   if(r.state==="ready"&&safeCheckout(r.checkout_url))await openModal(r);
+   if(r.state==="ready")await openModal(r);
    else if(r.state==="creating"||r.state==="uncertain")void poll(r.reference);
   }catch(e){setError(e instanceof Error?e.message:"Réponse inconnue. Reprenez la même demande.");setNotice("La demande conserve sa clé d’idempotence. Ne créez pas une autre tentative.")}
   finally{inFlight.current=false;setBusy(false)}
  }
  async function check(){if(!intent||inFlight.current)return;inFlight.current=true;setBusy(true);setError("");generation.current++;try{await refresh(intent.reference)}catch(e){setError(e instanceof Error?e.message:"Statut indisponible.")}finally{inFlight.current=false;setBusy(false)}}
- async function resume(){if(!intent||inFlight.current)return;inFlight.current=true;setBusy(true);setError("");generation.current++;try{const r=await refresh(intent.reference);if(r.state==="ready"&&safeCheckout(r.checkout_url))await openModal(r);else setNotice("Le checkout n’est plus disponible. Vérifiez le statut.")}catch(e){setError(e instanceof Error?e.message:"Statut indisponible.")}finally{inFlight.current=false;setBusy(false)}}
+ async function resume(){if(!intent||inFlight.current)return;inFlight.current=true;setBusy(true);setError("");generation.current++;try{const r=await refresh(intent.reference);if(r.state==="ready")await openModal(r);else setNotice("Le checkout n’est plus disponible. Vérifiez le statut.")}catch(e){setError(e instanceof Error?e.message:"Statut indisponible.")}finally{inFlight.current=false;setBusy(false)}}
  function reset(){generation.current++;setIntent(null);setAmount("");saveAttempt(null);setNotice("");setError("")}
  return <section className="mx-auto max-w-lg rounded-3xl border border-border bg-card p-7 md:p-10">
  <p className="text-sm font-semibold text-[#51732a]">Environnement de test · UAT</p><h2 className="mt-3 text-3xl font-bold tracking-tight">Votre contribution</h2><p className="mt-3 text-sm text-muted-foreground">Aucun encaissement réel. Les paiements de test ne modifient pas les montants collectés.</p>
- {loading?<p role="status" className="mt-5">Initialisation…</p>:!config?<p className="mt-5 text-sm">Les contributions ne sont pas encore activées pour cette cagnotte.</p>:!intent?<form onSubmit={submit} className="mt-6 grid gap-4"><label className="grid gap-2 text-sm font-medium">Montant ({currency})<Input name="amount" type="number" min={config.minimum_amount} max="999999999999.99" step="0.01" required value={amount} readOnly={!!attempt} onChange={e=>setAmount(e.target.value)}/></label><Button type="submit" size="lg" disabled={busy||!!attempt?.reference}>{busy?"Traitement…":attempt?"Reprendre la demande":"Continuer vers le paiement"}</Button></form>:<div className="mt-6 grid gap-3"><p className="text-2xl font-bold">{new Intl.NumberFormat("fr-CD",{style:"currency",currency:intent.currency}).format(Number(intent.amount))}</p><p role="status" className="rounded-xl bg-secondary p-4 text-sm">{({creating:"Création en cours. Ne relancez pas le paiement.",ready:"Intention disponible. Confirmation serveur en attente.",uncertain:"Résultat incertain. Un rapprochement est nécessaire.",rejected:"Création refusée par le prestataire.",succeeded:"Paiement de test confirmé par le serveur."} as const)[intent.state]}</p>{intent.state==="ready"&&safeCheckout(intent.checkout_url)&&<Button disabled={busy} onClick={()=>void resume()}>Ouvrir la modale ePayLink</Button>}{intent.state!=="succeeded"&&intent.state!=="rejected"&&<Button variant="outline" disabled={busy} onClick={()=>void check()}>Actualiser le statut</Button>}{(intent.state==="succeeded"||intent.state==="rejected")&&<Button variant="outline" onClick={reset}>Nouvelle contribution de test</Button>}<p className="break-all text-xs text-muted-foreground">Référence : {intent.reference}</p></div>}
+ {loading?<p role="status" className="mt-5">Initialisation…</p>:!config?<p className="mt-5 text-sm">Les contributions ne sont pas encore activées pour cette cagnotte.</p>:!intent?<form onSubmit={submit} className="mt-6 grid gap-4"><label className="grid gap-2 text-sm font-medium">Montant ({currency})<Input name="amount" type="number" min={config.minimum_amount} max="999999999999.99" step="0.01" required value={amount} readOnly={!!attempt} onChange={e=>setAmount(e.target.value)}/></label><Button type="submit" size="lg" disabled={busy||!!attempt?.reference}>{busy?"Traitement…":attempt?"Reprendre la demande":"Continuer vers le paiement"}</Button></form>:<div className="mt-6 grid gap-3"><p className="text-2xl font-bold">{new Intl.NumberFormat("fr-CD",{style:"currency",currency:intent.currency}).format(Number(intent.amount))}</p><p role="status" className="rounded-xl bg-secondary p-4 text-sm">{({creating:"Création en cours. Ne relancez pas le paiement.",ready:"Intention disponible. Confirmation serveur en attente.",uncertain:"Paiement en attente de confirmation ou de rapprochement.",rejected:"Création refusée par le prestataire.",succeeded:"Paiement de test confirmé par le serveur."} as const)[intent.state]}</p>{intent.state==="ready"&&<Button disabled={busy} onClick={()=>void resume()}>Ouvrir la modale ePayLink</Button>}{intent.state!=="succeeded"&&intent.state!=="rejected"&&<Button variant="outline" disabled={busy} onClick={()=>void check()}>Actualiser le statut</Button>}{(intent.state==="succeeded"||intent.state==="rejected")&&<Button variant="outline" onClick={reset}>Nouvelle contribution de test</Button>}<p className="break-all text-xs text-muted-foreground">Référence : {intent.reference}</p></div>}
  {error&&<p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}{notice&&<p role="status" className="mt-4 text-sm text-muted-foreground">{notice}</p>}
  <a href={"/campaigns/"+encodeURIComponent(slug)} className="mt-6 block text-center text-sm underline">Retour à la cagnotte</a>
  </section>

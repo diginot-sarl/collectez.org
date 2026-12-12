@@ -144,3 +144,29 @@ class CheckoutTests(TestCase):
         self.assertEqual(row.currency,"USD")
         self.assertEqual(row.intended_reception_phone,self.c.reception_phone)
         self.assertEqual(row.state,"ready")
+
+    def test_launch_is_single_use_and_private(self):
+        r=self.post()
+        self.assertEqual(r.status_code,201)
+        self.assertNotIn("checkout_url",r.json())
+        ref=r.json()["reference"]
+        url="/api/v1/payment-intents/"+ref+"/launch/"
+        other=Client(enforce_csrf_checks=True)
+        token=self.bootstrap(other)
+        self.assertEqual(other.post(url,{},HTTP_X_CSRFTOKEN=token).status_code,404)
+        self.assertEqual(self.client.post(url,{}).status_code,403)
+        token=self.client.get("/api/v1/auth/session/").json()["csrf_token"]
+        result=self.client.post(url,{},HTTP_X_CSRFTOKEN=token)
+        self.assertEqual(result.status_code,200,result.content)
+        self.assertEqual(result.json()["state"],"uncertain")
+        self.assertIn("checkout_url",result.json())
+        self.assertEqual(self.client.post(url,{},HTTP_X_CSRFTOKEN=token).status_code,409)
+        self.assertNotIn("checkout_url",self.client.get("/api/v1/payment-intents/"+ref+"/").json())
+        self.assertEqual(self.post(key=str(uuid.uuid4())).status_code,409)
+        self.assertEqual(self.call.call_count,1)
+
+    def test_bootstrap_recovers_open_intent(self):
+        r=self.post()
+        active=self.client.get(self.path).json()["active_intent"]
+        self.assertEqual(active["reference"],r.json()["reference"])
+        self.assertNotIn("checkout_url",active)

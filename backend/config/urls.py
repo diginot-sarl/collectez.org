@@ -5,6 +5,7 @@ urlpatterns = [
     path("api/v1/webhooks/epaylink/", payment_webhook.epaylink_webhook),
     path("api/v1/checkout/<slug:slug>/", checkout_views.checkout),
     path("api/v1/payment-intents/<uuid:reference>/", checkout_views.status),
+    path("api/v1/payment-intents/<uuid:reference>/launch/", checkout_views.launch),
     path("api/v1/manage/campaigns/<int:pk>/editorial/", campaign_reporting.editorial),
     path("api/v1/manage/campaigns/<int:pk>/audit/", campaign_reporting.audit),
     path("api/v1/manage/campaigns/<int:pk>/statistics/", campaign_reporting.statistics),

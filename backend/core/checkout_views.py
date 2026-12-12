@@ -2,10 +2,11 @@
 import uuid
 from decimal import Decimal
 from django.http import JsonResponse
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
-from django.views.decorators.http import require_http_methods,require_GET
+from django.views.decorators.http import require_http_methods,require_GET,require_POST
 from rest_framework import serializers
 from .account_views import parse,rate_limit
 from .models import Campaign,PaymentIntent
@@ -20,15 +21,6 @@ def disabled():
 def describe(intent):
     data={"reference":str(intent.reference),"amount":str(intent.amount),"currency":intent.currency,
         "state":intent.state,"environment":"uat"}
-    # A previously issued URL cannot be revoked locally. Do not re-expose it
-    # when the campaign is closed or disabled. Expiry/cancel handled in later tranche.
-    if intent.state==PaymentIntent.State.READY:
-        try:
-            checkout_config(intent.campaign)
-        except CheckoutDisabled:
-            pass
-        else:
-            data["checkout_url"]=intent.checkout_url
     return data
 
 @never_cache
@@ -86,3 +78,26 @@ def status(request,reference):
     if not intent:
         return JsonResponse({"detail":"Tentative introuvable."},status=404)
     return JsonResponse(describe(intent))
+
+@never_cache
+@csrf_protect
+@require_POST
+def launch(request,reference):
+    scope=donor_scope(request)
+    with transaction.atomic():
+        row=PaymentIntent.objects.select_for_update().filter(reference=reference,scope=scope or "").first()
+        if not row:
+            return JsonResponse({"detail":"Tentative introuvable."},status=404)
+        if row.state!=PaymentIntent.State.READY or not row.checkout_url:
+            return JsonResponse({"detail":"Modale déjà ouverte ou indisponible. Vérifiez le statut."},status=409)
+        try:
+            checkout_config(row.campaign)
+        except CheckoutDisabled:
+            return disabled()
+        url=row.checkout_url
+        # Reserve the launch before returning the URL. A lost response or a
+        # browser crash is ambiguous: never issue the URL a second time.
+        row.state=PaymentIntent.State.UNCERTAIN
+        row.checkout_url=""
+        row.save(update_fields=["state","checkout_url","updated_at"])
+        return JsonResponse({**describe(row),"checkout_url":url})
