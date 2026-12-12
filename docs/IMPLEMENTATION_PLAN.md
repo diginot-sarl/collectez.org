@@ -220,6 +220,11 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - 5 tests de configuration écrits et commande de diagnostic live volontaire (écriture/lecture, refus anonyme URL qualifiée, suppression). CI à vérifier ; credentials et bucket réels absents, aucun accès live.
 - Migration des objets locaux, politiques de bucket, tenant/région exacts et recette réelle à réaliser avant déploiement. Prochaine priorité ePayLink UAT.
 
+## Tranche L06-A — Client ePayLink UAT
+- Client isolé, configuration opt-in UAT, production bloquée, signature HMAC-SHA256 du corps exact, GET corps vide, validation signature et fenêtre de 5 minutes, vérification du checkout UAT et des champs de réponse. Pas de redirection HTTP ni de retry automatique.
+- 7 tests unitaires avec transport simulé. Aucun appel réel ni route d'encaissement exposée. Annulation/consultation préparées, statuts et réponses à confirmer UAT. Le contrat bénéficiaire, idempotence locale, webhook, UI modale et rapprochement restent ouverts.
+- Contabo : commit 2e14d42, CI lancée (48921833088), recette réelle non exécutée.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
