@@ -8,7 +8,7 @@ class CampaignTypeAdmin(admin.ModelAdmin):
     search_fields=("name","slug")
     prepopulated_fields={"slug":("name",)}
 
-from .models import PaymentIntent,PaymentWebhookEvent,PaymentReconciliation
+from .models import Payment,PaymentIntent,PaymentWebhookEvent,PaymentReconciliation
 
 class ReadOnlyPaymentAdmin(admin.ModelAdmin):
     actions=None
@@ -38,3 +38,16 @@ class PaymentReconciliationAdmin(ReadOnlyPaymentAdmin):
     list_display=("intent","action","outcome","created_at")
     list_filter=("action","outcome")
     readonly_fields=("intent","action","outcome","created_at")
+
+@admin.register(Payment)
+class ContributionAdmin(ReadOnlyPaymentAdmin):
+    list_display=("contribution_code","campaign_name","amount","currency","status","created_at")
+    list_filter=("status","currency")
+    list_select_related=("contributor__campaign",)
+    search_fields=("=contribution_code","=reference","=provider_reference")
+    fields=("contribution_code","reference","provider_reference","campaign_name","amount","currency","status","created_at","confirmed_at")
+    readonly_fields=fields
+
+    @admin.display(description="Cagnotte")
+    def campaign_name(self,obj):
+        return obj.contributor.campaign.title

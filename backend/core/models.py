@@ -4,6 +4,7 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import Q
+from .contribution_codes import generate_contribution_code
 
 phone_validator = RegexValidator(r"^\+243[0-9]{9}$", "Indiquez un numéro congolais au format +243 suivi de 9 chiffres.")
 
@@ -103,6 +104,7 @@ class Contributor(models.Model):
     anonymous = models.BooleanField(default=True)
 
 class Payment(models.Model):
+    contribution_code = models.CharField(max_length=18, unique=True, editable=False, default=generate_contribution_code)
     class Status(models.TextChoices):
         PENDING = "pending", "En attente"
         CONFIRMED = "confirmed", "Confirmé"

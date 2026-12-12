@@ -254,6 +254,8 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 - 11 tests écrits ; CI à vérifier. Accès post-paiement invité, email de confirmation, signalement et recette réelle restent ouverts.
 - Documentation docs/contributions.md.
 
+- Amendement utilisateur tranche 16 : code de contribution CLT-XXXX-XXXX-XXXX unique, permanent, sans I/L/O/U, conservé sur les confirmations et dans l'historique privé. Migration des anciennes contributions, recherche exacte dans Django Admin lecture seule. UUID technique conservé ; code non public et non authentifiant. 6 tests supplémentaires ; CI à vérifier.
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
@@ -282,6 +284,9 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 | 6907773 | Payment Intents et idempotence UAT | CI réussie (48922850155) |
 
 | 038855d à 5a2fe1a | Checkout Modale et webhook | CI réussie (48923746487) |
+
+| e7b2db6 | Rapprochement et annulation UAT | CI réussie (48924486329) |
+| e510c0e | Contributions et messages | CI réussie (48925030340) |
 
 ## Blocages et décisions à confirmer
 - Contrat Checkout Modale ePayLink v1.1 reçu et analysé ; credentials UAT, origines frame, frais, modalités de réception par cagnotte et reversement encore à valider.

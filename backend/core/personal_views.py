@@ -95,7 +95,7 @@ def contributions(request):
     if denied is not None:
         return denied
     qs = Payment.objects.filter(contributor__user=request.user).select_related("contributor__campaign").order_by("-created_at","-pk")
-    return page_result(request,qs,lambda p:{"reference":str(p.reference),
+    return page_result(request,qs,lambda p:{"reference":str(p.reference),"contribution_code":p.contribution_code,
         "campaign_title":p.contributor.campaign.title,"campaign_slug":p.contributor.campaign.slug,
         "campaign_public":p.contributor.campaign.status==Campaign.Status.PUBLISHED,
         "amount":str(p.amount),"currency":p.currency,"status":p.status,"created_at":p.created_at.isoformat()})

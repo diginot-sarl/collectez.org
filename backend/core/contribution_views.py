@@ -55,7 +55,7 @@ def public_messages(request,slug):
 
 def private_row(p):
     m=Message.objects.filter(payment=p,campaign=p.contributor.campaign).first()
-    return {"reference":str(p.reference),"campaign_title":p.contributor.campaign.title,"campaign_slug":p.contributor.campaign.slug,
+    return {"reference":str(p.reference),"contribution_code":p.contribution_code,"campaign_title":p.contributor.campaign.title,"campaign_slug":p.contributor.campaign.slug,
         "campaign_public":p.contributor.campaign.status==Campaign.Status.PUBLISHED,
         "amount":str(p.amount),"currency":p.currency,"status":p.status,"confirmed_at":p.confirmed_at.isoformat() if p.confirmed_at else None,
         "created_at":p.created_at.isoformat(),"public_name":p.public_name,"hide_amount":p.hide_amount,
