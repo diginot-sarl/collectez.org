@@ -18,7 +18,7 @@ export default async function Campaigns({searchParams}:{searchParams:Promise<Rec
  const current=page>pages?1:page;
  function pageUrl(n:number){const p=new URLSearchParams();for(const [k,v] of Object.entries({...query,page:String(n)}))if(v)p.set(k,v);return "/campaigns?"+p.toString();}
  return <main className="shell section">
-  <header className="max-w-3xl"><p className="mb-3 text-sm font-semibold text-[#51732a]">La solidarité en action</p><h1 className="text-4xl font-bold tracking-[-.045em] md:text-6xl">Des causes qui comptent.</h1><p className="mt-4 text-muted-foreground">Découvrez les cagnottes et soutenez les projets qui vous tiennent à cœur.</p></header>
+  <header className="max-w-3xl"><h1 className="text-4xl font-bold tracking-[-.045em] md:text-6xl">Des causes qui comptent.</h1></header>
   <form action="/campaigns" className="mt-8 grid min-w-0 gap-3 rounded-2xl border border-border bg-secondary p-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
    <label className="grid gap-2 text-sm font-medium">Rechercher<span className="relative"><input name="q" defaultValue={query.q} maxLength={150} placeholder="Titre, cause, organisation..." className="h-11 w-full rounded-xl border border-border bg-white pl-4 pr-10 font-normal"/><MageIcon name="search" className="pointer-events-none absolute right-3 top-3 size-5 text-muted-foreground"/></span></label>
    <label className="grid gap-2 text-sm font-medium">Catégorie<select name="category" defaultValue={query.category} className="h-11 min-w-0 w-full rounded-xl border border-border bg-card px-3 font-normal"><option value="">Toutes les catégories</option>{categories?.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>

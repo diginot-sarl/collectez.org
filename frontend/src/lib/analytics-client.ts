@@ -42,5 +42,7 @@ type EventName="page_view"|"campaign_create_click"|"contribution_click"|"share_c
 export function analyticsEvent(event:EventName){
  if(!instance||!sdk||!allowed())return;
  const page=analyticsPage(window.location.pathname);if(!page)return;
- sdk.logEvent(instance,event,{page_location:window.location.origin+page,page_title:"collectez.org "+page,page_referrer:"",page_group:page});
+ const params={page_location:window.location.origin+page,page_title:"collectez.org "+page,page_referrer:"",page_group:page};
+ if(event==="page_view")sdk.logEvent(instance,"page_view",params);
+ else sdk.logEvent(instance,event,params);
 }

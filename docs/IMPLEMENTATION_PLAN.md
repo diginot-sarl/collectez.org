@@ -296,6 +296,10 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 
 - CI tranche 21 réussie (48952174454) ; CI tranche 22 à vérifier.
 
+## Ajustement transversal de présentation
+- Suppression des sous-titres décoratifs, accroches redondantes et surtitres publics, personnels et administratifs. Conservation des titres, libellés fonctionnels, statuts, messages d'erreur et avertissements utiles.
+- Correctif TypeScript de l’événement Firebase page_view (CI 48952828919 : backend réussi, frontend en échec).
+
 ## Journal des livraisons
 
 | Commit | Contenu | Validation |
