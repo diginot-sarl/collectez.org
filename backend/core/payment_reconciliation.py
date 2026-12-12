@@ -32,6 +32,8 @@ def claim(pk,action,remote_id=None):
         if remote_id and row.provider_intent_id and row.provider_intent_id!=remote_id:
             raise ReconcileError("Identifiant prestataire différent de la réservation.")
         remote=row.provider_intent_id or remote_id
+        if remote_id and not row.provider_intent_id and row.created_at>now-timedelta(minutes=2):
+            raise ReconcileError("Attendez la fin de la création avant une récupération manuelle.")
         if not remote:
             raise ReconcileError("Identifiant prestataire absent. Rapprochement manuel requis.")
         safe_id(remote)
@@ -86,7 +88,7 @@ def apply_snapshot(pk,remote,data,action):
             # Only enable once the exact GET status semantics are validated in UAT.
             row.state=TERMINAL[status]
             row.checkout_url=""
-        elif row.state==Intent.State.CREATING:
+        elif row.state==Intent.State.CREATING or (row.state==Intent.State.READY and status!="pending"):
             # No recovery of a signed checkout URL from an uncertain create.
             row.state=Intent.State.UNCERTAIN
             row.checkout_url=""

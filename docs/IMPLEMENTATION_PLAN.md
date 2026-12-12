@@ -244,7 +244,9 @@ Critère : incidents suivis, transactions rapprochées et backlog post-lancement
 ## Tranche 15 — L06-D : rapprochement UAT
 - CI tranche 14 réussie (48923746487), 115 tests.
 - Vérification GET signée, rapprochement manuel par compte/session ou commande opérateur, annulation unique et vérification ultérieure, registre Django Admin lecture seule, historique technique. Cooldown 30 s et aucun retry automatique. Nouvelle tentative uniquement après état terminal vérifié. Statuts terminaux candidats derrière flag désactivé jusqu'à validation UAT ; remboursement non implémenté.
-- Commande bornée pour ordonnanceur externe, récupération d'identifiant par référence avec preuve GET. Aucun job planifié, aucun appel réel. Tests automatisés et recette UAT à vérifier. Production toujours bloquée.
+- Commande bornée pour ordonnanceur externe, récupération d'identifiant par référence avec preuve GET. Aucun job planifié, aucun appel réel. 13 tests supplémentaires (dont concurrence PostgreSQL, ignorée sur SQLite) écrits ; CI et recette UAT à vérifier. Production toujours bloquée.
+
+- Cahier de recette financière UAT : docs/epaylink-uat-acceptance.md (14 scénarios non exécutés en réel).
 
 ## Journal des livraisons
 

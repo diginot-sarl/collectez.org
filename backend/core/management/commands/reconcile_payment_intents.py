@@ -1,7 +1,7 @@
 """Bounded opt-in UAT reconciliation; safe for a scheduler, no payment creation."""
 from datetime import timedelta
 from django.core.management.base import BaseCommand,CommandError
-from django.db.models import Q
+from django.db.models import Q, F
 from django.utils import timezone
 from core.models import PaymentIntent
 from core.payment_intents import OPEN
@@ -32,7 +32,7 @@ class Command(BaseCommand):
         else:
             rows=list(qs.filter(provider_intent_id__isnull=False).filter(
                 Q(last_checked_at__isnull=True)|Q(last_checked_at__lte=timezone.now()-timedelta(seconds=30))
-            ).order_by("last_checked_at","pk")[:options["limit"]])
+            ).order_by(F("last_checked_at").asc(nulls_first=True),"pk")[:options["limit"]])
         failed=0
         for row in rows:
             try:

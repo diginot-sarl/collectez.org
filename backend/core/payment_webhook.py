@@ -83,10 +83,11 @@ def epaylink_webhook(request):
                     row.provider_intent_id=remote
                     row.provider_transaction_id=txn
                     row.provider_payment_id=payment
+                    row.provider_status="succeeded"
                     row.state=PaymentIntent.State.SUCCEEDED
                     row.confirmed_at=timezone.now()
                     row.checkout_url=""
-                    row.save(update_fields=["provider_intent_id","provider_transaction_id","provider_payment_id","state","confirmed_at","checkout_url","updated_at"])
+                    row.save(update_fields=["provider_intent_id","provider_transaction_id","provider_payment_id","state","provider_status","confirmed_at","checkout_url","updated_at"])
             elif not row.provider_intent_id:
                 return error(409)
             # Non-success events are observations, not terminal transitions.
